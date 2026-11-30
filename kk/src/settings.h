@@ -200,7 +200,9 @@ bool Fsr4AllowedOnThisGpu();
 // upscaler goes back to the default (Off) at the start, the renderer is not asked which ones run, and their rows
 // are hidden. v2.1.2 had FSR 1 and NIS off too; v2.1.3 brings those two back (and FSR 1 as the default again).
 // Set this to false to bring them all back; old temporal choices are not kept, players get the usual default.
-inline constexpr bool kTemporalUpscalersPaused = true;
+// Brought back (false): Intel XeSS 2.0.2 was run on an Arc B390 with them on and showed no performance problem
+// there (about 1.9 ms a frame at Balanced for 1920x1080). DLSS, FSR 3.1 and FSR 4 were not run for this.
+inline constexpr bool kTemporalUpscalersPaused = false;
 
 // DefaultUpscaler: present_effect's default ("bilinear" under a temporal upscaler, else "fsr").
 std::string DefaultUpscaler();
