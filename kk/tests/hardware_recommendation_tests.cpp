@@ -106,6 +106,10 @@ int main() {
     {GpuVendor::kIntel, "Arc A750", 8, 6, 16, false, 1},
     {GpuVendor::kIntel, "Intel Arc B580", 12, 6, 16, false, 2},
     {GpuVendor::kIntel, "UHD 630", 0, 6, 8, false, 0},
+    {GpuVendor::kIntel, "Intel(R) Arc(TM) B390 GPU", 0, 16, 32, false, 1},  // integrated: shared memory counts
+    {GpuVendor::kIntel, "Intel(R) Arc(TM) B370 GPU", 0, 14, 16, false, 1},
+    {GpuVendor::kIntel, "Intel(R) Arc(TM) B390 GPU", 0, 16, 8, false, 0},
+    {GpuVendor::kIntel, "Intel Arc 140V GPU", 0, 8, 32, false, 0},
     {GpuVendor::kIntel, "Iris Xe", 1, 4, 8, false, 0},
     {GpuVendor::kAmd, "Radeon 780M", 0, 8, 16, false, 0},
     {GpuVendor::kAmd, "AMD Custom GPU 0405", 1, 4, 16, true, 0},

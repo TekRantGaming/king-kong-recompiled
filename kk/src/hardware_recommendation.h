@@ -66,6 +66,13 @@ inline size_t HardwareTierIndex(const HardwareProfile& h) {
   const auto has = [&](std::string_view s) { return model.find(s) != std::string::npos; };
   const bool entry = has("gt  ") || has("gt 7") || has("gt 10") || has("gtx 10") || has("gtx 16") ||
                      has("rtx 3050") || has("rx 5") || has("rx 6400") || has("rx 6500") || has("a380");
+  // Intel's Arc B390 and B370 are integrated (Panther Lake, 12 and 10 Xe3 cores), so Windows reports
+  // only about 128 MB as their own video memory and the memory test below called them Low. They share the
+  // system's memory instead, so that is what is asked of them (16 GiB). Measured on a B390 at 1920x1080: the
+  // Medium tier's settings draw a frame in about 8.5 ms, the High tier's in about 24 ms; so Medium, never High.
+  const bool intel = h.gpu.vendor_id ? h.gpu.vendor_id == 0x8086 : h.gpu.vendor == GpuVendor::kIntel;
+  if (intel && (has("b390") || has("b370")) && h.gpu.dedicated_memory < 4 * GiB)
+    return !h.steam_deck && h.physical_cores >= 4 && h.system_memory >= 16 * GiB ? 1 : 0;
   if (h.steam_deck || h.gpu.vendor == GpuVendor::kUnknown || h.gpu.dedicated_memory < 4 * GiB ||
       h.physical_cores < 4 || h.system_memory < 8 * GiB || entry) return 0;
   // Do not mistake a large old framebuffer for a fast GPU. Unknown models stay mid.
