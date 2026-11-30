@@ -55,5 +55,12 @@ bool RunUpscalerCheckIfAsked() {
   return true;
 }
 const bool g_upscaler_check = RunUpscalerCheckIfAsked();
+
+// Windows replaces a window whose thread has not read its messages for 5 seconds with a "Not Responding"
+// ghost window. The ghost takes the foreground for about 20 ms, which minimises an exclusive fullscreen
+// game: a flicker or a black screen every 11 seconds in the launcher and often in the pause menu (seen on
+// a handheld played with its built-in controller, where no mouse or keyboard message wakes the thread).
+// The window is drawn by the game's own threads either way, so the ghost is never wanted.
+const bool g_no_ghost_window = (DisableProcessWindowsGhosting(), true);
 }  // namespace
 #endif
