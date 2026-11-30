@@ -11,7 +11,8 @@ namespace kkshaders {
 
 // The translator's own version: part of every cache key together with the prelude text and
 // abi.h's kAbiVersion. Bump it when the generated code changes.
-constexpr uint32_t kTranslatorVersion = 5;  // 5: ordered GE rejects NaNs without optional Vulkan float controls
+constexpr uint32_t kTranslatorVersion = 6;  // 6: kk_Swap's 8in32 in two steps (Intel Xe3 miscompiled the one-step form)
+// 5: ordered GE rejects NaNs without optional Vulkan float controls
 // 4: differential testing fixes (docs/shaders.md), bool literals inlined, DXC -Gis
 // 3: pixel interpolator count from the mask (word 6)
 // 2: Windows validation pass (literal relative reads, select forms, predicate runs)

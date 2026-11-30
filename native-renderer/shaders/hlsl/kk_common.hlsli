@@ -241,12 +241,14 @@ float3 kk_CubeDirection(float3 c)
 
 uint kk_Swap(uint v, uint endian)
 {
-    if (endian == 1u)
-        return ((v & 0x00FF00FFu) << 8) | ((v & 0xFF00FF00u) >> 8);
-    if (endian == 2u)
-        return (v << 24) | ((v & 0xFF00u) << 8) | ((v >> 8) & 0xFF00u) | (v >> 24);
-    if (endian == 3u)
-        return (v << 16) | (v >> 16);
+    // In two steps: 8in16 and 8in32 swap the bytes of each half, then 8in32 and 16in32 swap the
+    // halves. A single four-term 8in32 expression is miscompiled by Intel's Xe3 driver (Arc B390,
+    // 32.0.101.9150 and .9175, Direct3D 12 and Vulkan): the low byte of the result keeps the
+    // source's low byte, so every guest vertex element gets a wrong first component (issue 53).
+    if (endian == 1u || endian == 2u)
+        v = ((v & 0x00FF00FFu) << 8) | ((v & 0xFF00FF00u) >> 8);
+    if (endian >= 2u)
+        v = (v << 16) | (v >> 16);
     return v;
 }
 
