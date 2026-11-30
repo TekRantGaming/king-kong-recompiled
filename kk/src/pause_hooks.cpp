@@ -341,12 +341,24 @@ constexpr int64_t kRegrabWaitMs = 150, kRegrabGiveUpMs = 1500, kDimSettledMs = 1
 int64_t g_regrab_since = -1;       // the cover is being left out since then; -1 not
 bool g_regrab_calibrates = false;  // for the brightness measurement, not a new field of view
 
+// After Resume: the game draws black for about 0.3 s while its page closes (with the cover left out
+// too: measured, 16 frames at 60 FPS and 27 at 90, so by time) and then fades the world in over about 0.1 s.
+// With the kept frame gone at once that showed as a black flash on every Resume. The kept frame now stays on
+// screen through the black and fades out as the game's picture comes back.
+constexpr int64_t kResumeLingerMs = 460, kResumeFadeMs = 140;
+std::atomic<int64_t> g_resume_linger_until{0};
+std::atomic<int64_t> g_resume_ms{-100000};  // when Resume was carried out
+
 void EndRegrab() {
   g_regrab_since = -1;
   if (!photo::Active()) nr::kk::SetPhoto(photo::ToRenderer(photo::Values{}, false));
 }
 
 void ServiceBackdropFov() {
+  if (const int64_t linger = g_resume_linger_until.load(); linger && NowMs() >= linger) {
+    g_resume_linger_until = 0;
+    kk::RequestUiPaint();  // the kept frame goes
+  }
   const bool menu = PauseMenuOpen() && g_pending < 0;
   const int fov = REXCVAR_GET(kk_fov);
   if (g_regrab_since >= 0) {
@@ -396,12 +408,16 @@ class PauseBackdrop final : public rex::ui::ImGuiDialog {
   PauseBackdrop(rex::ui::ImGuiDrawer* drawer, rex::ui::ImmediateDrawer* immediate)
       : ImGuiDialog(drawer), immediate_(immediate) {}
 
-  bool NeedsContinuousPaint() override { return TakeoverOn() && !g_game_page && (MenuUp() || g_pending >= 0) && !CoverScreen(); }
+  bool NeedsContinuousPaint() override {
+    return TakeoverOn() && !g_game_page && (MenuUp() || g_pending >= 0 || Lingering()) && !CoverScreen();
+  }
+  static bool Lingering() { return NowMs() < g_resume_linger_until.load(); }
 
  protected:
   void OnDraw(ImGuiIO& io) override {
     // Photo mode shows the live scene instead (the game's black cover is left out by the renderer).
-    const bool show = TakeoverOn() && !g_game_page && (MenuUp() || g_pending >= 0) && !CoverScreen() && !photo::Active();
+    const bool show = TakeoverOn() && !g_game_page && (MenuUp() || g_pending >= 0 || Lingering()) && !CoverScreen() &&
+                      !photo::Active();
     if (!show) {
       if (texture_ && !MenuUp()) texture_.reset();  // the pause is over: let the memory go
       return;
@@ -427,14 +443,21 @@ class PauseBackdrop final : public rex::ui::ImGuiDialog {
         aspect_ = float(g_backdrop_w) / float(g_backdrop_h);
       }
     }
+    // After Resume the kept frame fades out over the game's returning picture (kResumeFadeMs).
+    int alpha = 255;
+    if (!MenuUp() && g_pending < 0) {
+      const int64_t left = g_resume_linger_until.load() - NowMs();
+      alpha = int(std::clamp<int64_t>(left * 255 / kResumeFadeMs, 0, 255));
+    }
     ImDrawList* dl = ImGui::GetBackgroundDrawList();
-    dl->AddRectFilled(ImVec2(0, 0), io.DisplaySize, IM_COL32(0, 0, 0, 255));
+    if (alpha == 255) dl->AddRectFilled(ImVec2(0, 0), io.DisplaySize, IM_COL32(0, 0, 0, 255));
     if (!texture_) return;
     // Fitted like the game's output (letterboxed to its aspect ratio).
     float w = io.DisplaySize.x, h = w / aspect_;
     if (h > io.DisplaySize.y) h = io.DisplaySize.y, w = h * aspect_;
     const ImVec2 p0((io.DisplaySize.x - w) * 0.5f, (io.DisplaySize.y - h) * 0.5f);
-    dl->AddImage(ImTextureRef(reinterpret_cast<ImTextureID>(texture_.get())), p0, ImVec2(p0.x + w, p0.y + h));
+    dl->AddImage(ImTextureRef(reinterpret_cast<ImTextureID>(texture_.get())), p0, ImVec2(p0.x + w, p0.y + h),
+                 ImVec2(0, 0), ImVec2(1, 1), IM_COL32(255, 255, 255, alpha));
   }
 
  private:
@@ -565,7 +588,22 @@ REX_HOOK_RAW(sub_824B44E8) {
   if (v && !before && Load32(base, v + 0x1C) && InPlay(base) && TakeoverOn()) {
     g_pause_started_ms = NowMs();
     REXLOG_INFO("KK pause: the game paused; the port's pause menu takes over");
-    GrabBackdrop();  // the frame on screen is still the last one of play
+    // Paused again right after a Resume: the page's closing second is over at once, so the menu and
+    // its kept frame are up from this frame on; and while the game's picture is still black or fading in after
+    // that Resume, the frame kept for the pause before stays (a new one would be black).
+    g_closing_until = 0;
+    bool keep = false;
+    if (g_pause_started_ms.load() - g_resume_ms.load() < kResumeLingerMs) {
+      std::lock_guard lock(g_backdrop_mutex);
+      keep = !g_backdrop.empty();
+    }
+    if (keep) {
+      REXLOG_INFO("KK pause: paused again {} ms after Resume: the frame kept before stays",
+                  g_pause_started_ms.load() - g_resume_ms.load());
+      g_resume_linger_until = g_pause_started_ms.load() + 1000;  // on screen until the menu's page runs
+    } else {
+      GrabBackdrop();  // the frame on screen is still the last one of play
+    }
   }
 }
 
@@ -688,6 +726,8 @@ REX_HOOK_RAW(sub_824BA560) {
       g_main_seen_ms = -100000;
       g_pause_started_ms = -100000;
       g_closing_until = now + 1000;
+      g_resume_linger_until = now + kResumeLingerMs;
+      g_resume_ms = now;
       break;
     case PauseAction::kScore:
     case PauseAction::kGameOptions:
