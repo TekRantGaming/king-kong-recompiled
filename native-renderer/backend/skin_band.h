@@ -24,7 +24,7 @@ namespace nr {
 
 // Tuning (docs/lighting.md); not settings.
 struct SkinBandTuning {
-  static constexpr float kStrength = 1.0f;       // the band at its fullest, as shaders/skin_band.hlsl's red
+  static constexpr float kStrength = 0.7f;       // 30% under the band at its fullest (issue 59: too red at 1.0)
   static constexpr float kReach = 0.05f;         // how far around a pixel it looks, as a share of the picture's height
   static constexpr float kContrast = 0.25f;      // light and shadow this far apart give the full band
 };

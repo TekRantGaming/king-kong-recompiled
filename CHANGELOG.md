@@ -3,7 +3,7 @@
 Every release of the King Kong PC port, newest first. The launcher shows this on its About page, and a
 version's notes the first time you start it.
 
-## Next update (not released yet)
+## v2.1.4 (1 December 2026)
 
 ### Fixed
 - **Blue colours and stretched people on Intel Arc graphics** (issue 53): on Intel Arc cards (seen on the Arc B390 and the Arc A580), black showed as blue, the sea was broken and hands and faces were stretched. The game's shaders now read the game's model data in a form those drivers handle correctly. The shaders are prepared again once at the first start. Fix by **jeremybris** (pull request 66).
@@ -11,6 +11,7 @@ version's notes the first time you start it.
 - **Black flash on Resume**: the pause menu's picture now stays on screen until the game's picture is back, and pausing again right after a Resume no longer shows a black screen. Fix by **jeremybris** (pull request 66).
 
 ### Changed
+- **Softer skin shading** (issue 59): the warm red band where light meets shadow on faces and hands is 30% weaker, so it no longer looks like a rash.
 - **Integrated Intel Arc B390 and B370** are now recommended the Medium graphics tier instead of Low on PCs with 16 GB of memory or more. By **jeremybris** (pull request 66).
 
 ## v2.1.3 (9 November 2026)
