@@ -658,6 +658,15 @@ For testing, `kk\build.bat kk-dev` builds a version with developer aids that rel
 >
 > **TekRantGaming**
 
+## License
+
+The port's own source code is licensed under the [**GNU General Public License version 3**](LICENSE) (GPL 3.0 only).
+
+- **Additional permission** (section 7 of the GPL): you may combine this code with the game's recompiled code, the ReXGlue SDK and the graphics libraries the port uses (NVIDIA DLSS, the AMD FidelityFX SDK, Intel XeSS and the DirectX Shader Compiler), and share the result, even though they are under other licences. The GPL still applies to the port's own code.
+- The game's data, the recompiled code made from the game's executable and the ReXGlue SDK are not part of this repository and are not covered by this licence.
+- Third party code (under `native-renderer/thirdparty` and elsewhere) keeps its own licence, included with it.
+- Versions up to and including v2.1.4 were released under the MIT License. Code contributed under it keeps its notice: [licenses/MIT-up-to-v2.1.4.txt](licenses/MIT-up-to-v2.1.4.txt).
+
 ## Credits
 
 - **Peter Jackson's King Kong: The Official Game of the Movie** by Ubisoft Montpellier, published by Ubisoft in 2005.
