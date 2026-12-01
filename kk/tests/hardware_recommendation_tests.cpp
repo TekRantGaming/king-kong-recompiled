@@ -282,11 +282,13 @@ int main() {
 #else
   Equals("native_backend", "auto");
 #endif
-  Equals("native_upscaler", "dlss");
+  // While the temporal upscalers are paused (settings.h, kTemporalUpscalersPaused) the recommendation
+  // picks none, and an offer list does not bring one back.
+  Equals("native_upscaler", kTemporalUpscalersPaused ? "off" : "dlss");
   Equals("native_gi", "high");
   Equals("native_gi_distance", "far");
   SetOfferedUpscalers("fsr3");
-  Equals("native_upscaler", "fsr3");
+  Equals("native_upscaler", kTemporalUpscalersPaused ? "off" : "fsr3");
   Check(SaveSettings(config), "save first-launch marker");
   fake.gpu.dedicated_memory = 2 * GiB;
   InitializeHardwareRecommendation(config, 3840, 2160);
