@@ -663,7 +663,7 @@ For testing, `kk\build.bat kk-dev` builds a version with developer aids that rel
 - **Peter Jackson's King Kong: The Official Game of the Movie** by Ubisoft Montpellier, published by Ubisoft in 2005.
 - **The team**: TekRantGaming (project lead), Jimmykings (contributor), and JedThackeray, GoldenXchains and Master2766 (internal testers).
 - **Code contributions**: [**jeremybris**](https://github.com/jeremybris) (the Intel Arc colour and model fix, the fullscreen flicker fix, the pause menu Resume fix and the Arc B390 and B370 hardware tier, [pull request 66](https://github.com/TekRantGaming/king-kong-recompiled/pull/66)).
-- **Everyone** who helped test the port, reported a problem, sent a log or a video, or suggested a feature, among them GrummelFritz, leocmp, MustopuhGgi, sammyjo802, Tedwards75, ulyssesaot, Songo, Cardoor, Godilla99, Sproccoli, Trashdows11, tytonibae, Shaner and REVPOD.
+- **Everyone** who helped test the port, reported a problem, sent a log or a video, or suggested a feature, among them GrummelFritz, leocmp, MustopuhGgi, sammyjo802, Tedwards75, ulyssesaot, Songo, Cardoor, Godilla99, Sproccoli, Trashdows11, tytonibae, Shaner, REVPOD and Assurdone.
 - Button prompt pictures from [**Xelu's Free Controllers & Keyboard Prompts**](https://thoseawesomeguys.com/prompts/) (CC0).
 - Steam Deck button prompt pictures from [**Kenney's Input Prompts**](https://kenney.nl/assets/input-prompts) (CC0).
 - The Discord and Steam marks in the launcher from [**Simple Icons**](https://simpleicons.org) (CC0). Discord and Steam are trademarks of their owners.
