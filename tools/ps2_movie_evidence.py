@@ -352,7 +352,7 @@ if __name__ == '__main__':
     p.add_argument('--game', type=pathlib.Path, default=ROOT / 'kk/assets')
     p.add_argument('--movies', type=pathlib.Path, default=pathlib.Path('C:/Users/TekRa/Desktop/kk_upscaled_movies'))
     p.add_argument('--clip', action='append', default=[], help='Local movie filename for a headless decoder check')
-    p.add_argument('--ffmpeg', type=pathlib.Path, default=pathlib.Path('F:/KK-native-renderer/downloads/ffmpeg-btbn/extracted/ffmpeg-master-latest-win64-gpl/bin/ffmpeg.exe'))
+    p.add_argument('--ffmpeg', type=pathlib.Path, default=pathlib.Path('F:/King Kong Remastered/Recomp/downloads/ffmpeg-btbn/extracted/ffmpeg-master-latest-win64-gpl/bin/ffmpeg.exe'))
     a = p.parse_args()
     a.output.mkdir(parents=True, exist_ok=True)
     {'scan': scan, 'frames': frames, 'analyze': analyze, 'catalog':catalog, 'pictures':pictures, 'decode':decode}[a.mode](a)

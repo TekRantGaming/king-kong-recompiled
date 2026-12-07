@@ -27,7 +27,7 @@ set -euo pipefail
 VERSION="${1:?usage: build_linux_beta.sh <version, e.g. v2.0.0-beta.6>}"
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
 BASE="${KK_LINUX_ROOT:-$HOME/kk-linux-beta}"
-F=/mnt/f/KK-native-renderer
+F="/mnt/f/King Kong Remastered/Recomp"
 SDK_FROM="${REXGLUE_SDK_SRC:-$BASE/sdk-base-038}"  # made by tools/make_linux_sdk_base.sh
 SDK_CHECK="${REXGLUE_SDK_CHECK:-$F/sdk-src-mouse-047}"
 DXC_FROM="${KK_DXC_FROM:-$F/downloads/dxc-linux-v1.9.2609/x}"

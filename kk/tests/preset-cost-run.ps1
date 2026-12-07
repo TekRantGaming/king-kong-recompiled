@@ -8,9 +8,9 @@ param([ValidateSet('matrix','focused','scale','benchmark','capture')][string]$Mo
       [ValidateSet('original','high')][string]$MediumBeforeShadows='original')
 $ErrorActionPreference='Stop'
 $workspace=(Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
-$runs='F:\KK-native-renderer\runs'
+$runs='F:\King Kong Remastered\Recomp\runs'
 $job='codex-338'
-$slot='F:\KK-native-renderer\codex\game-slot.ps1'
+$slot='F:\King Kong Remastered\Recomp\codex\game-slot.ps1'
 if ((Get-Content "$runs\codex-game.lock" -Raw).Trim().StartsWith('user')) { throw 'User lock: code only.' }
 $root="$runs\codex-338\$(Get-Date -Format yyyyMMdd-HHmmss)-$Mode-$Api-$Scale-$Repeat"
 New-Item -ItemType Directory -Path $root -Force | Out-Null
@@ -18,11 +18,11 @@ $build=Join-Path $workspace 'kk\out\build\kk-dev-vulkan'
 Get-ChildItem $build -File | Where-Object { $_.Name -eq 'king_kong.exe' -or $_.Extension -eq '.dll' } |
     Copy-Item -Destination $root
 Copy-Item "$build\glyphs" -Destination $root -Recurse
-Copy-Item 'F:\KK-native-renderer\downloads\dxc-v1.9.2609\dxc\bin\x64\dxcompiler.dll' -Destination $root
-Copy-Item 'F:\KK-native-renderer\pipelines\kkpipelines-16235.list' "$root\kkpipelines.list"
-robocopy 'F:\KK-native-renderer\userdata' "$root\userdata" /E /NFL /NDL /NJH /NJS /NP | Out-Null
+Copy-Item 'F:\King Kong Remastered\Recomp\downloads\dxc-v1.9.2609\dxc\bin\x64\dxcompiler.dll' -Destination $root
+Copy-Item 'F:\King Kong Remastered\Recomp\pipelines\kkpipelines-16235.list' "$root\kkpipelines.list"
+robocopy 'F:\King Kong Remastered\Recomp\userdata' "$root\userdata" /E /NFL /NDL /NJH /NJS /NP | Out-Null
 if ($LASTEXITCODE -ge 8) { throw 'Private user data copy failed.' }
-robocopy 'F:\KK-native-renderer\runs\claude-gpu-setup-20261018-003733\cache' "$root\cache" /E /NFL /NDL /NJH /NJS /NP | Out-Null
+robocopy 'F:\King Kong Remastered\Recomp\runs\claude-gpu-setup-20261018-003733\cache' "$root\cache" /E /NFL /NDL /NJH /NJS /NP | Out-Null
 if ($LASTEXITCODE -ge 8) { throw 'Private cache copy failed.' }
 @'
 kk_settings_version = 3
@@ -152,7 +152,7 @@ else {
   }
   $args+=@('--native_upscaler=dlss',"--native_upscaler_quality=$Quality",'--kk_benchmark=true',
     '--kk_benchmark_passes=1',
-    '--kk_benchmark_route=F:\KK-native-renderer\testbuilds\bench-routes\route-45s-1015-1609.kkbr')
+    '--kk_benchmark_route=F:\King Kong Remastered\Recomp\testbuilds\bench-routes\route-45s-1015-1609.kkbr')
 }
 @{args=$args;exe_sha256=(Get-FileHash "$root\king_kong.exe").Hash;
  dll_sha256=(Get-FileHash "$root\rexgpu-native.dll").Hash} | ConvertTo-Json -Depth 4 | Set-Content "$root\launch.json"
@@ -186,13 +186,13 @@ try {
   $others=@(Get-CimInstance Win32_Process -Filter "Name='king_kong.exe'")
   $others | Select-Object ProcessId,ExecutablePath | ConvertTo-Json | Set-Content "$root\other-games.json"
   foreach ($p in $others) {
-    if (!$p.ExecutablePath -or $p.ExecutablePath -notmatch '^F:\\(KK-native-renderer\\(runs|wt)\\|kk-native-coop\\)') {
+    if (!$p.ExecutablePath -or $p.ExecutablePath -notmatch '^F:\\King Kong Remastered\\Recomp\\(runs|wt|kk-native-coop)\\') {
       throw 'Owner or unidentifiable game is running; no launch.'
     }
   }
-  $helperPath='F:\KK-native-renderer\tools\kkbg\kkbg2.exe'
+  $helperPath='F:\King Kong Remastered\Recomp\tools\kkbg\kkbg2.exe'
   if (!(Get-Process kkbg2 -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $helperPath })) {
-    $helper=Start-Process $helperPath -ArgumentList "$runs F:\KK-native-renderer\wt" -WindowStyle Hidden -PassThru
+    $helper=Start-Process $helperPath -ArgumentList "`"$runs`" `"F:\King Kong Remastered\Recomp\wt`"" -WindowStyle Hidden -PassThru
   }
   if (!(Get-Process kkbg2 -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $helperPath })) { throw 'kkbg2 is required.' }
   $game=Start-Process "$root\king_kong.exe" -ArgumentList $args -WorkingDirectory $root -WindowStyle Hidden -PassThru
@@ -212,7 +212,7 @@ try {
       @{seconds=$otherCheck;games=@($current | Select-Object ProcessId,ExecutablePath)} |
           ConvertTo-Json -Compress -Depth 4 | Add-Content "$root\other-games-timeline.jsonl"
       if ((Get-Content "$runs\codex-game.lock" -Raw).Trim().StartsWith('user') -or
-          @($current | Where-Object { !$_.ExecutablePath -or $_.ExecutablePath -notmatch '^F:\\(KK-native-renderer\\(runs|wt)\\|kk-native-coop\\)' }).Count) {
+          @($current | Where-Object { !$_.ExecutablePath -or $_.ExecutablePath -notmatch '^F:\\King Kong Remastered\\Recomp\\(runs|wt|kk-native-coop)\\' }).Count) {
         'Owner or unidentified game appeared; ending our run.'
         break
       }

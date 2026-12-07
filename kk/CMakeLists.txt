@@ -264,7 +264,7 @@ endif()
 # Task 333: the user manual's pages are drawn by PDFium (src/pdf_pages.h; BSD 3-Clause / Apache 2.0, the
 # bblanchon/pdfium-binaries build without JavaScript or XFA), loaded at run time from beside the program. Its
 # release folder for this platform (bin/pdfium.dll, lib/libpdfium.so): -DKK_PDFIUM_DIR=<folder>, the KK_PDFIUM_DIR
-# environment variable, or tools/pdfium/<win-x64|linux-x64> (a link to F:\KK-native-renderer\downloads\
+# environment variable, or tools/pdfium/<win-x64|linux-x64> (a link to F:\King Kong Remastered\Recomp\downloads\
 # pdfium-binaries-chromium-8076 on the build PC; never in git). Copied beside the program; packages must ship it.
 # Without it the program runs and Extras > User manual says the manual cannot be shown.
 if(WIN32)

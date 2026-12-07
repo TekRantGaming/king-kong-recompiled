@@ -9,7 +9,7 @@
 #
 # Env: KK_GAME_DATA (game files; default the beta4-next worktree's kk/assets on F:), KK_RUNS (run folders;
 # default ~/kk-linux-beta/runs), FRESH=1 (empty user data = first start; else a copy of KK_USERDATA_FROM,
-# default F:/KK-native-renderer/userdata), CACHE_FROM=<run folder> (its cache: shaders ready; a run with a
+# default F:/King Kong Remastered/Recomp/userdata), CACHE_FROM=<run folder> (its cache: shaders ready; a run with a
 # cache is not a first start), STEPS=<file> (developer AppImage: scripted launcher input,
 # KK_DEV_LAUNCHER_INPUT_FILE; its "shot:" lines become captures), SERVE=<folder> (serve the content ZIPs
 # kk-4x-usv2.zip and KK_Cuts_AI.zip from it on 127.0.0.1:18791 and point a developer AppImage at them),
@@ -19,12 +19,12 @@ set -u
 NAME=$1 APP=$2 LIMIT=$3; shift 3
 TOOLS="$(cd "$(dirname "$0")" && pwd)"
 RUNS="${KK_RUNS:-$HOME/kk-linux-beta/runs}"
-GAME="${KK_GAME_DATA:-/mnt/f/KK-native-renderer/wt/beta4-next/kk/assets}"
+GAME="${KK_GAME_DATA:-/mnt/f/King Kong Remastered/Recomp/wt/beta4-next/kk/assets}"
 RUN=$RUNS/$NAME-$(date +%H%M%S)
 mkdir -p $RUN/shots $RUN/fb
 echo $RUN > $RUNS/last.txt
 if [ "${FRESH:-0}" = 1 ]; then mkdir -p $RUN/userdata
-else rsync -a "${KK_USERDATA_FROM:-/mnt/f/KK-native-renderer/userdata}/" $RUN/userdata/; fi
+else rsync -a "${KK_USERDATA_FROM:-/mnt/f/King Kong Remastered/Recomp/userdata}/" $RUN/userdata/; fi
 [ -z "${CACHE_FROM:-}" ] || cp -a "$CACHE_FROM/cache" $RUN/cache
 export XDG_RUNTIME_DIR=$RUN/xdg PULSE_SERVER=unix:$RUN/pulse.sock
 mkdir -p -m 700 $XDG_RUNTIME_DIR

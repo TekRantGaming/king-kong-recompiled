@@ -1,7 +1,7 @@
 param([ValidateSet('first', 'existing')][string]$Case = 'first')
 $ErrorActionPreference = 'Stop'
 $workspace = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
-$lock = 'F:\KK-native-renderer\runs\codex-game.lock'
+$lock = 'F:\King Kong Remastered\Recomp\runs\codex-game.lock'
 function Wait-Free {
   if (!(Test-Path -LiteralPath $lock)) { Set-Content -LiteralPath $lock 'free' }
   while ($true) {
@@ -15,14 +15,14 @@ function Wait-Free {
 }
 # Check user lock before preparing any game run.
 if ((Get-Content -LiteralPath $lock -Raw).Trim().StartsWith('user')) { throw 'User lock: no game tests.' }
-$run = "F:\KK-native-renderer\runs\task038-$Case-$(Get-Date -Format yyyyMMdd-HHmmss)"
+$run = "F:\King Kong Remastered\Recomp\runs\task038-$Case-$(Get-Date -Format yyyyMMdd-HHmmss)"
 New-Item -ItemType Directory -Path $run | Out-Null
 $build = Join-Path $workspace 'kk/out/build/kk-dev-vulkan'
 Get-ChildItem -LiteralPath $build -File | Where-Object { $_.Extension -in '.exe', '.dll' } | Copy-Item -Destination $run
 Copy-Item -LiteralPath "$build\glyphs" -Destination $run -Recurse
-Copy-Item -LiteralPath 'F:\KK-native-renderer\test-shaders\tour\kkshaders-spirv.pack' -Destination $run
-Copy-Item -LiteralPath 'F:\KK-native-renderer\downloads\dxc-v1.9.2609\dxc\bin\x64\dxcompiler.dll' -Destination $run
-robocopy F:\KK-native-renderer\userdata "$run\userdata" /E /NFL /NDL /NJH /NJS | Out-Null
+Copy-Item -LiteralPath 'F:\King Kong Remastered\Recomp\test-shaders\tour\kkshaders-spirv.pack' -Destination $run
+Copy-Item -LiteralPath 'F:\King Kong Remastered\Recomp\downloads\dxc-v1.9.2609\dxc\bin\x64\dxcompiler.dll' -Destination $run
+robocopy 'F:\King Kong Remastered\Recomp\userdata' "$run\userdata" /E /NFL /NDL /NJH /NJS | Out-Null
 if ($LASTEXITCODE -ge 8) { throw 'Private user-data copy failed.' }
 if ($Case -eq 'existing') {
   @'

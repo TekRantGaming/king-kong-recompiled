@@ -21,7 +21,7 @@ int main(int argc, char** argv) {
   DWORD length = DWORD(std::size(image));
   if (!QueryFullProcessImageNameW(process, 0, image, &length)) { CloseHandle(process); return 3; }
   const std::filesystem::path executable(std::wstring(image, length));
-  const std::wstring prefix = L"F:\\KK-native-renderer\\runs\\task047-";
+  const std::wstring prefix = L"F:\\King Kong Remastered\\Recomp\\runs\\task047-";
   const auto path = executable.wstring();
   const std::filesystem::path output = std::filesystem::absolute(argv[3]).lexically_normal();
   if (path.size() < prefix.size() || _wcsnicmp(path.c_str(), prefix.c_str(), prefix.size()) ||
