@@ -2,6 +2,7 @@
 #include "startup_movies.h"
 
 #include <algorithm>
+#include <chrono>
 #include <exception>
 #include <mutex>
 #include <string>
@@ -15,6 +16,10 @@
 #include "startup_movies_logic.h"
 
 namespace kk {
+
+namespace {
+double Now() { return std::chrono::duration<double>(std::chrono::steady_clock::now().time_since_epoch()).count(); }
+}  // namespace
 
 // A movie's whole sound, decoded on a worker while its first picture is made.
 struct StartupMovies::Sound {
@@ -45,6 +50,7 @@ void StartupMovies::Close() {
   playing_ = false;
   own_clock_ = 0;
   sound_bytes_ = 0;
+  sound_clock_.Reset();
   started_logged_ = false;
 }
 
@@ -108,6 +114,7 @@ void StartupMovies::StartSound() {
   }
   SDL_PutAudioStreamData(stream_, pcm.data(), int(pcm.size()));
   sound_bytes_ = int64_t(pcm.size());
+  sound_clock_.Reset();
 }
 
 rex::ui::ImmediateTexture* StartupMovies::Frame(float dt, bool go) {
@@ -128,9 +135,12 @@ rex::ui::ImmediateTexture* StartupMovies::Frame(float dt, bool go) {
   own_clock_ += std::clamp(double(dt), 0.0, 0.1);
   double clock = own_clock_;
   if (stream_ && sound_bytes_ > 0) {
+    // What the audio device has taken from the stream moves a device block at a time (21 ms and more on Linux):
+    // the picture follows the even position between those reads (startup_movies_logic.h, SoundClock).
     const int queued = SDL_GetAudioStreamQueued(stream_);
-    const double heard = double(sound_bytes_ - std::max(queued, 0)) /
+    const double taken = double(sound_bytes_ - std::max(queued, 0)) /
                          double(movies::kAudioRate * movies::kAudioChannels * 2);
+    const double heard = sound_clock_.At(Now(), taken);
     clock = startup_movies::Clock(own_clock_, heard, queued > 0);
     if (queued > 0) own_clock_ = heard;  // carried on from the sound once it has played out
   }
