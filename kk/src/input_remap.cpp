@@ -24,6 +24,7 @@
 #include <rex/hook.h>
 #include <rex/logging.h>
 
+#include "classic_keys.h"
 #include "mouse_look.h"
 #include "input_diag.h"
 #include "debug_overlay.h"
@@ -215,6 +216,8 @@ REX_EXTERN(__imp__sub_821074E8);
 REX_HOOK_RAW(sub_821074E8) {
   const uint32_t user = ctx.r3.u32;
   const uint32_t state_ptr = ctx.r4.u32;
+  // Classic PC keys (classic_keys.cpp): the bindings for the character being played, before the keys are read.
+  if (user == 0) kk::classic_keys::OnPadRead(base, !kk::menu_scene::Active());
   __imp__sub_821074E8(ctx, base);
   struct ObjectPadRead {
     uint32_t user; const uint8_t* state; PPCContext& ctx;

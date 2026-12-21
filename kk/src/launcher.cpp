@@ -2437,12 +2437,21 @@ class SettingsPages {
       items.push_back(std::move(it));
     }
     {
+      // Issue 59 (owner, 21 Dec 2026): the original PC game's keys, swapped between Jack's and Kong's as the game
+      // goes (classic_keys.cpp), over the player's own bindings and never saved in place of them.
+      Item it = CvarToggle("Classic PC keys",
+                           "The original PC game's keys, which change between Jack and Kong as you play. Your own "
+                           "keyboard bindings come back when this is off.",
+                           "kk_classic_keys");
+      items.push_back(std::move(Disable(it, !mnk, mnk_note)));
+    }
+    {
       Item it;
       it.type = ItemType::kLink;
       it.label = "Keyboard bindings";
       it.description = "The keys that stand in for each controller button when Input is Keyboard & mouse.";
       it.on_activate = [this] { sub_ = kKeysPage; };
-      items.push_back(std::move(it));
+      items.push_back(std::move(Disable(it, GetBool("kk_classic_keys"), "Switch Classic PC keys off to choose your own keys.")));
     }
     // The graphics panel (debug_overlay.cpp): its keys work in play with either input.
     items.push_back(Section("Keys while playing"));
@@ -6458,7 +6467,7 @@ class Launcher final : public rex::ui::ImGuiDialog, private SettingsPages {
                 "kk_launcher_sounds_volume", "kk_achievement_sound", "kk_achievement_sound_file", "kk_achievement_volume"};
       case kControls:
         return {"mnk_mode", "kk_button_prompts", "kk_camera_sensitivity", "kk_camera_modern", "kk_mouse_sensitivity",
-                "mnk_mouse", "kk_mouse_invert_x", "kk_mouse_invert_y", "kk_invert_rs_x", "kk_invert_rs_y", "kk_invert_ls_x", "kk_invert_ls_y",
+                "mnk_mouse", "kk_mouse_invert_x", "kk_mouse_invert_y", "kk_classic_keys", "kk_invert_rs_x", "kk_invert_rs_y", "kk_invert_ls_x", "kk_invert_ls_y",
                 "kk_toggle_aim", "kk_deadzone", "kk_vibration", "kk_vibration_strength", "kk_map_*",
                 "@Input/Keybinds/Controller"};
       case kAdvanced:

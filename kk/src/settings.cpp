@@ -219,6 +219,8 @@ REXCVAR_DEFINE_DOUBLE(kk_mouse_sensitivity, 1.0, "KK/Controls",
     .range(0.05, 10.0);
 REXCVAR_DEFINE_BOOL(kk_mouse_invert_y, false, "KK/Controls", "Keyboard & mouse: mouse up looks down");
 REXCVAR_DEFINE_BOOL(kk_mouse_invert_x, false, "KK/Controls", "Keyboard & mouse: mouse right turns left (issue 67)");
+REXCVAR_DEFINE_BOOL(kk_classic_keys, false, "KK/Controls",
+                    "Keyboard & mouse: the original PC game's keys, changing between Jack and Kong (issue 59)");
 REXCVAR_DEFINE_STRING(kk_pad_prompts, "auto", "KK/Controls",
                       "Internal: the controller's button prompts, put back when Input goes back to Controller");
 
@@ -521,6 +523,13 @@ bool SetModSetting(const std::string& name, const std::string& value) {
   if (!rex::cvar::SetFlagByName(name, value)) return false;
   mod_overlay[name] = mods::OverlayEntry{saved, source, rex::cvar::GetFlagByName(name)};
   return true;
+}
+void RestoreModSetting(const std::string& name) {
+  std::lock_guard lock(temporary_mutex);
+  const auto it = mod_overlay.find(name);
+  if (it == mod_overlay.end()) return;
+  if (rex::cvar::GetFlagByName(name) == it->second.applied) rex::cvar::SetFlagByName(name, it->second.saved);
+  mod_overlay.erase(it);
 }
 void ClearModSettings() {
   std::lock_guard lock(temporary_mutex);

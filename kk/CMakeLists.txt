@@ -46,6 +46,7 @@ set(KINGKONG_SOURCES
     src/social_panel_logic.cpp
     src/social_fake.cpp
     src/input_remap.cpp
+    src/classic_keys.cpp
     src/input_diag.cpp
     src/launcher.cpp
     src/launcher_ui.cpp
@@ -525,6 +526,9 @@ if(KK_DEV_TOOLS)
     add_executable(kk-hfr-blur-tests tests/hfr_blur_tests.cpp)
     target_include_directories(kk-hfr-blur-tests PRIVATE src)
     add_test(NAME hfr-motion-blur COMMAND kk-hfr-blur-tests)
+    add_executable(kk-classic-keys-tests tests/classic_keys_tests.cpp)
+    target_include_directories(kk-classic-keys-tests PRIVATE src)
+    add_test(NAME classic-pc-keys COMMAND kk-classic-keys-tests)
     add_executable(kk-ps2-movie-tests tests/ps2_movies_tests.cpp)
     target_include_directories(kk-ps2-movie-tests PRIVATE src)
     enable_testing()

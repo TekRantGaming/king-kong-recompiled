@@ -61,6 +61,7 @@ REXCVAR_DECLARE(bool, kk_toggle_aim);
 REXCVAR_DECLARE(double, kk_mouse_sensitivity);
 REXCVAR_DECLARE(bool, kk_mouse_invert_y);
 REXCVAR_DECLARE(bool, kk_mouse_invert_x);
+REXCVAR_DECLARE(bool, kk_classic_keys);
 REXCVAR_DECLARE(std::string, kk_pad_prompts);
 REXCVAR_DECLARE(bool, kk_skip_intros);
 REXCVAR_DECLARE(bool, kk_ps2_cutscenes);
@@ -162,6 +163,8 @@ void ClearTemporarySettingBaselines();
 // Kong mods (mods.cpp): a settings mod's value, put over the player's own for this run only. Saves keep the
 // player's value while the mod's is in place (mods_logic.h ValueToSave). False if the setting refused it.
 bool SetModSetting(const std::string& name, const std::string& value);
+// Takes one setting's value off the overlay: the player's own value comes back unless it was changed meanwhile.
+void RestoreModSetting(const std::string& name);
 void ClearModSettings();
 
 // Changes a cvar's default; values from the config file or command line still win.
