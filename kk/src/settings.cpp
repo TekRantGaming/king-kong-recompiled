@@ -218,6 +218,7 @@ REXCVAR_DEFINE_DOUBLE(kk_mouse_sensitivity, 1.0, "KK/Controls",
                       "Keyboard & mouse: how far the mouse turns the camera (1 = 0.066 degrees per count)")
     .range(0.05, 10.0);
 REXCVAR_DEFINE_BOOL(kk_mouse_invert_y, false, "KK/Controls", "Keyboard & mouse: mouse up looks down");
+REXCVAR_DEFINE_BOOL(kk_mouse_invert_x, false, "KK/Controls", "Keyboard & mouse: mouse right turns left (issue 67)");
 REXCVAR_DEFINE_STRING(kk_pad_prompts, "auto", "KK/Controls",
                       "Internal: the controller's button prompts, put back when Input goes back to Controller");
 

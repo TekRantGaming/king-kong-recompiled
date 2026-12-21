@@ -2415,6 +2415,12 @@ class SettingsPages {
       items.push_back(std::move(it));
     }
     {
+      Item it = CvarToggle("Mouse horizontal", "Which way moving the mouse left and right turns the camera.",
+                           "kk_mouse_invert_x", "Normal", "Inverted");
+      mouse_icon(Disable(it, !mnk || !GetBool("mnk_mouse"), mnk_note));
+      items.push_back(std::move(it));
+    }
+    {
       Item it = CvarToggle("Mouse vertical", "Which way moving the mouse up and down moves the camera.",
                            "kk_mouse_invert_y", "Normal", "Inverted");
       mouse_icon(Disable(it, !mnk || !GetBool("mnk_mouse"), mnk_note));
@@ -6452,7 +6458,7 @@ class Launcher final : public rex::ui::ImGuiDialog, private SettingsPages {
                 "kk_launcher_sounds_volume", "kk_achievement_sound", "kk_achievement_sound_file", "kk_achievement_volume"};
       case kControls:
         return {"mnk_mode", "kk_button_prompts", "kk_camera_sensitivity", "kk_camera_modern", "kk_mouse_sensitivity",
-                "mnk_mouse", "kk_mouse_invert_y", "kk_invert_rs_x", "kk_invert_rs_y", "kk_invert_ls_x", "kk_invert_ls_y",
+                "mnk_mouse", "kk_mouse_invert_x", "kk_mouse_invert_y", "kk_invert_rs_x", "kk_invert_rs_y", "kk_invert_ls_x", "kk_invert_ls_y",
                 "kk_toggle_aim", "kk_deadzone", "kk_vibration", "kk_vibration_strength", "kk_map_*",
                 "@Input/Keybinds/Controller"};
       case kAdvanced:

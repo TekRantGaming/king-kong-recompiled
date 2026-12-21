@@ -432,7 +432,8 @@ bool OverrideView(uint8_t *base, uint32_t view, uint32_t caller,
 #if defined(KK_DEV_TOOLS)
       const float yaw0 = camera.yaw, pitch0 = camera.pitch;
 #endif
-      MouseLook(camera, float(mouse_x), float(mouse_y), sensitivity, REXCVAR_GET(kk_mouse_invert_y));
+      MouseLook(camera, float(mouse_x) * (REXCVAR_GET(kk_mouse_invert_x) ? -1.f : 1.f), float(mouse_y), sensitivity,
+                REXCVAR_GET(kk_mouse_invert_y));
 #if defined(KK_DEV_TOOLS)
       if (dev_mouse_log) {
         dev_mouse_log = false;

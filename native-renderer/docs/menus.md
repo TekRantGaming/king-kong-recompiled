@@ -304,7 +304,7 @@ pause menu's Settings; the others stay launcher-only (the user's decision).
 | Dead zone, stick inversion, toggle aim (`kk_deadzone`, `kk_invert_*`, `kk_toggle_aim`) | live | every pad read |
 | Button remapping (`kk_map_*`) | live | every pad read |
 | Vibration and its strength (`kk_vibration`, `kk_vibration_strength`) | live | every rumble the game sends |
-| Mouse sensitivity and inversion (`kk_mouse_sensitivity`, `kk_mouse_invert_y`) | live | every mouse turn |
+| Mouse sensitivity and inversion (`kk_mouse_sensitivity`, `kk_mouse_invert_x` (issue 67), `kk_mouse_invert_y`) | live | every mouse turn |
 | Input mode (`mnk_mode`), keyboard bindings (`keybind_*`) | live | the runtime's keyboard driver checks them at every read |
 | Field of view (`kk_fov`) | live | every camera set-up (`fov.cpp`) |
 | Fog, motion blur, full-screen blur (`kk_fog`, `kk_motion_blur`, `kk_big_blur`) | live | every draw of the effect |

@@ -44,7 +44,7 @@ inline bool Resets(std::string_view name, std::string_view category) {
       "native_cel_strength",
       // Controls and the button prompts
       "mnk_mode", "kk_button_prompts", "kk_pad_prompts", "kk_camera_sensitivity", "kk_camera_modern",
-      "kk_mouse_sensitivity", "mnk_mouse", "kk_mouse_invert_y", "kk_invert_rs_x", "kk_invert_rs_y", "kk_invert_ls_x",
+      "kk_mouse_sensitivity", "mnk_mouse", "kk_mouse_invert_x", "kk_mouse_invert_y", "kk_invert_rs_x", "kk_invert_rs_y", "kk_invert_ls_x",
       "kk_invert_ls_y", "kk_toggle_aim", "kk_deadzone", "kk_vibration", "kk_vibration_strength",
   };
   for (const std::string_view n : kNames)

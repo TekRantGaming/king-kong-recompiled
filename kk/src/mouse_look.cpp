@@ -232,7 +232,7 @@ void OnCameraStick(float& x, float& y) {
 
   const double scale =
       kRadiansPerCount * std::clamp(REXCVAR_GET(kk_mouse_sensitivity), 0.05, 10.0) * PixelDensity() / Density();
-  g_yaw = dx * scale;
+  g_yaw = dx * scale * (REXCVAR_GET(kk_mouse_invert_x) ? -1.0 : 1.0);  // issue 67
   g_pitch = -dy * scale * (REXCVAR_GET(kk_mouse_invert_y) ? -1.0 : 1.0);
   if (g_yaw != 0 && std::fabs(x) <= kCamDeadzone) {
     x = g_yaw > 0 ? kNudge : -kNudge;
