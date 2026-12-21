@@ -20,7 +20,9 @@
 #include <rex/logging.h>
 #include <rex/ui/imgui_dialog.h>
 #include <rex/ui/immediate_drawer.h>
+#include <rex/ui/keybinds.h>
 
+#include "imgui_vk.h"
 #include "ingame_settings.h"
 #include "launcher_sounds.h"
 #include "launcher_text.h"
@@ -93,7 +95,14 @@ class PauseMenu final : public rex::ui::ImGuiDialog {
     ui::Input& in = settings_->input();
     {
       std::lock_guard lock(g_pad.lock);
-      if (g_pad.fresh) in.FeedPad(g_pad.buttons, g_pad.lx, g_pad.ly, g_pad.lt, g_pad.rt);
+      if (g_pad.fresh) {
+        // Issue 63: what the keyboard mapping pressed on the controller stays hidden until let go (the keyboard
+        // reaches the menu itself). Bits 16 and 17 stand for the triggers.
+        const uint32_t fed = g_pad.buttons | (g_pad.lt > 30 ? 0x10000u : 0) | (g_pad.rt > 30 ? 0x20000u : 0);
+        keyboard_pad_ = (keyboard_pad_ | KeyboardPadButtonsNow()) & fed;
+        in.FeedPad(uint16_t(g_pad.buttons & ~keyboard_pad_), g_pad.lx, g_pad.ly,
+                   (keyboard_pad_ & 0x10000u) ? 0 : g_pad.lt, (keyboard_pad_ & 0x20000u) ? 0 : g_pad.rt);
+      }
       g_pad.fresh = false;
     }
     in.set_keyboard_enabled(!settings_->Capturing());
@@ -152,6 +161,31 @@ class PauseMenu final : public rex::ui::ImGuiDialog {
   float PageWidth() const { return std::min(500 * m_.s, w_ * 0.5f - 72 * m_.s); }
   float StripTop() const { return o_.y + h_ - 134 * m_.s; }
   float StripBottom() const { return o_.y + h_ - 22 * m_.s; }
+
+  // The controller buttons (and triggers, bits 16 and 17) whose keys in the game's keyboard mapping are held now.
+  static uint32_t KeyboardPadButtonsNow() {
+    static constexpr std::pair<const char*, uint32_t> kBinds[] = {
+        {"keybind_dpad_up", 0x0001},        {"keybind_dpad_down", 0x0002},    {"keybind_dpad_left", 0x0004},
+        {"keybind_dpad_right", 0x0008},     {"keybind_start", 0x0010},        {"keybind_back", 0x0020},
+        {"keybind_lstick_press", 0x0040},   {"keybind_rstick_press", 0x0080}, {"keybind_left_shoulder", 0x0100},
+        {"keybind_right_shoulder", 0x0200}, {"keybind_a", 0x1000},            {"keybind_b", 0x2000},
+        {"keybind_x", 0x4000},              {"keybind_y", 0x8000},            {"keybind_left_trigger", 0x10000},
+        {"keybind_right_trigger", 0x20000}};
+    std::vector<std::string> held;
+    for (int k = ImGuiKey_NamedKey_BEGIN; k < ImGuiKey_NamedKey_END; ++k) {
+      if (!ImGui::IsKeyDown(ImGuiKey(k))) continue;
+      if (const int vk = ImGuiKeyToVk(ImGuiKey(k)))
+        held.push_back(rex::ui::VirtualKeyToString(static_cast<rex::ui::VirtualKey>(vk)));
+    }
+    static constexpr std::pair<ImGuiMouseButton, const char*> kMouse[] = {
+        {ImGuiMouseButton_Left, "LMB"}, {ImGuiMouseButton_Right, "RMB"}, {ImGuiMouseButton_Middle, "MMB"}};
+    for (const auto& [button, name] : kMouse)
+      if (ImGui::IsMouseDown(button)) held.emplace_back(name);
+    if (held.empty()) return 0;
+    std::vector<std::pair<std::string, uint32_t>> binds;
+    for (const auto& [name, button] : kBinds) binds.emplace_back(rex::cvar::GetFlagByName(name), button);
+    return pause::KeyboardPadButtons(binds, held);
+  }
 
   void Opened() {
     opened_frame_ = ImGui::GetFrameCount();
@@ -800,6 +834,7 @@ class PauseMenu final : public rex::ui::ImGuiDialog {
   ImVec2 o_{0, 0};
   float w_ = 1280, h_ = 720;
   bool open_ = false;
+  uint32_t keyboard_pad_ = 0;  // issue 63: controller buttons the keyboard mapping is pressing
   int opened_frame_ = -10;
   double open_time_ = 0;
   View view_ = View::kList;

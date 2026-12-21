@@ -156,6 +156,21 @@ int main() {
   const std::vector<R> no_section = {R::kLive, R::kGreyed, R::kLive};
   Check(PageOrder(no_section) == std::vector<int>{0, 2, kQuietHeading, 1}, "rows without a section");
 
+  // Issue 63: controller buttons the keyboard mapping presses are kept from the menu.
+  {
+    const std::vector<std::pair<std::string, uint32_t>> binds = {
+        {"Escape,P", 0x0010}, {"Space,Backspace", 0x2000}, {"Return,F", 0x1000}, {"Shift+Up", 0x0001},
+        {"LMB,E", 0x20000}, {"Q", 0x4000}, {"", 0x0020}};
+    Check(KeyboardPadButtons(binds, {"Escape"}) == 0x0010, "Esc is Start");
+    Check(KeyboardPadButtons(binds, {"escape"}) == 0x0010, "names compare without case");
+    Check(KeyboardPadButtons(binds, {"Space"}) == 0x2000, "Space is B");
+    Check(KeyboardPadButtons(binds, {"Up"}) == 0x0001, "a combination counts by its last key");
+    Check(KeyboardPadButtons(binds, {"LMB", "Q"}) == (0x20000 | 0x4000), "mouse buttons and several keys");
+    Check(KeyboardPadButtons(binds, {"W"}) == 0, "an unbound key presses nothing");
+    Check(KeyboardPadButtons(binds, {}) == 0, "nothing held");
+    Check(KeyboardPadButtons(binds, {"Esc"}) == 0, "no partial names");
+  }
+
   std::printf("%s (%d failures)\n", failures ? "FAIL" : "PASS", failures);
   return failures ? 1 : 0;
 }

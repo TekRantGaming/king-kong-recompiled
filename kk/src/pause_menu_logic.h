@@ -7,6 +7,11 @@
 // In game the launcher is "the main menu" (owner, 18 Oct): no text here says "launcher".
 #pragma once
 
+#include <cctype>
+#include <cstdint>
+#include <string>
+#include <string_view>
+#include <utility>
 #include <vector>
 
 #include "settings_layout.h"
@@ -208,6 +213,39 @@ inline std::vector<int> PageOrder(const std::vector<RowKind>& rows) {
   if (!greyed.empty()) {
     out.push_back(kQuietHeading);
     out.insert(out.end(), greyed.begin(), greyed.end());
+  }
+  return out;
+}
+
+// Issue 63: the game's keyboard mapping (the keybind_* settings) presses the controller too, and the menu reads that
+// controller, so one key reached the menu twice: Esc as Back from the keyboard and as Start (Resume) from the
+// controller, Space as Accept and as B, Q as the previous page and as X (Default). The controller buttons whose keys
+// are held are kept from the menu (the keyboard already reaches it). `binds` holds (setting value, XInput button)
+// pairs, a value like "Escape,P" or "Shift+Up"; `held` the names of the keys and mouse buttons held now ("Escape",
+// "LMB"), as the settings spell them. Names compare without case; a combination counts by its last key.
+inline uint32_t KeyboardPadButtons(const std::vector<std::pair<std::string, uint32_t>>& binds,
+                                   const std::vector<std::string>& held) {
+  auto same = [](std::string_view a, std::string_view b) {
+    if (a.size() != b.size()) return false;
+    for (size_t i = 0; i < a.size(); ++i)
+      if (std::tolower(static_cast<unsigned char>(a[i])) != std::tolower(static_cast<unsigned char>(b[i]))) return false;
+    return true;
+  };
+  uint32_t out = 0;
+  for (const auto& [value, button] : binds) {
+    size_t start = 0;
+    while (start <= value.size()) {
+      size_t end = value.find(',', start);
+      if (end == std::string::npos) end = value.size();
+      std::string_view key(value.data() + start, end - start);
+      if (const size_t plus = key.rfind('+'); plus != std::string_view::npos && plus + 1 < key.size()) key.remove_prefix(plus + 1);
+      while (!key.empty() && key.front() == ' ') key.remove_prefix(1);
+      while (!key.empty() && key.back() == ' ') key.remove_suffix(1);
+      if (!key.empty())
+        for (const std::string& h : held)
+          if (same(key, h)) out |= button;
+      start = end + 1;
+    }
   }
   return out;
 }
