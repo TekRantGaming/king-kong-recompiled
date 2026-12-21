@@ -671,7 +671,7 @@ The port's own source code is licensed under the [**GNU General Public License v
 
 - **Peter Jackson's King Kong: The Official Game of the Movie** by Ubisoft Montpellier, published by Ubisoft in 2005.
 - **The team**: TekRantGaming (project lead), Jimmykings (contributor), and JedThackeray, GoldenXchains and Master2766 (internal testers).
-- **Code contributions**: [**jeremybris**](https://github.com/jeremybris) (the Intel Arc colour and model fix, the fullscreen flicker fix, the pause menu Resume fix and the Arc B390 and B370 hardware tier, [pull request 66](https://github.com/TekRantGaming/king-kong-recompiled/pull/66)).
+- **Code contributions**: [**jeremybris**](https://github.com/jeremybris) (the Intel Arc colour and model fix, the fullscreen flicker fix, the pause menu Resume fix and the Arc B390 and B370 hardware tier, [pull request 66](https://github.com/TekRantGaming/king-kong-recompiled/pull/66)); [**VivaLaVent**](https://github.com/VivaLaVent) (startup movies that follow the sound evenly on Linux, [pull request 72](https://github.com/TekRantGaming/king-kong-recompiled/pull/72)).
 - **Everyone** who helped test the port, reported a problem, sent a log or a video, or suggested a feature, among them GrummelFritz, leocmp, MustopuhGgi, sammyjo802, Tedwards75, ulyssesaot, Songo, Cardoor, Godilla99, Sproccoli, Trashdows11, tytonibae, Shaner, REVPOD and Assurdone.
 - Button prompt pictures from [**Xelu's Free Controllers & Keyboard Prompts**](https://thoseawesomeguys.com/prompts/) (CC0).
 - Steam Deck button prompt pictures from [**Kenney's Input Prompts**](https://kenney.nl/assets/input-prompts) (CC0).
