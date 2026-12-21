@@ -94,7 +94,8 @@ REX_HOOK_RAW(sub_82768DE8) {
   } else if (s > 0.0f && kk::hfr::On("blur")) {
     const float dt = kk::hfr::LoadF(base, kRawFrameTime);
     if (dt > 0.0f && dt < 1.0f / 30.0f) {
-      used = kk::hfr::StrengthForAlpha(kk::hfr::BlurAlpha30(s, dt), kk::hfr::LoadF(base, kDeviceFps));
+      const float fps = kk::hfr::LoadF(base, kDeviceFps);
+      used = kk::hfr::StrengthForAlpha(kk::hfr::HfrBlurAlpha(s, dt, fps), fps);
       kk::hfr::Count("blur");
     }
   }
