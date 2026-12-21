@@ -13,6 +13,8 @@
 #include <thread>
 #include <vector>
 
+#include "startup_movies_logic.h"
+
 struct SDL_AudioStream;
 
 namespace rex::ui {
@@ -56,6 +58,7 @@ class StartupMovies {
   bool playing_ = false;      // the current movie has started (its first frame shown, its sound started)
   double own_clock_ = 0;      // seconds since the current movie started, by the launcher's frames
   int64_t sound_bytes_ = 0;   // the current movie's sound queued in all
+  startup_movies::SoundClock sound_clock_;  // where that sound is between the audio device's reads
   bool started_logged_ = false;
 };
 
