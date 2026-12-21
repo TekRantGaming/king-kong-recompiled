@@ -219,6 +219,8 @@ REXCVAR_DEFINE_DOUBLE(kk_mouse_sensitivity, 1.0, "KK/Controls",
     .range(0.05, 10.0);
 REXCVAR_DEFINE_BOOL(kk_mouse_invert_y, false, "KK/Controls", "Keyboard & mouse: mouse up looks down");
 REXCVAR_DEFINE_BOOL(kk_mouse_invert_x, false, "KK/Controls", "Keyboard & mouse: mouse right turns left (issue 67)");
+REXCVAR_DEFINE_BOOL(kk_input_auto, true, "KK/Controls",
+                    "Input Automatic: keyboard, mouse and controllers all work; the hints follow the one used last");
 REXCVAR_DEFINE_BOOL(kk_classic_keys, false, "KK/Controls",
                     "Keyboard & mouse: the original PC game's keys, changing between Jack and Kong (issue 59)");
 REXCVAR_DEFINE_STRING(kk_pad_prompts, "auto", "KK/Controls",
@@ -1176,6 +1178,10 @@ void ApplyVideoMode() {
 
 void ApplyRuntimeOverrides() {
   rex::cvar::SetFlagByName("vsync", "false");
+  // Input Automatic (input_auto_logic.h): the keyboard and mouse stay on beside the controllers.
+  if (REXCVAR_GET(kk_input_auto)) rex::cvar::SetFlagByName("mnk_mode", "true");
+  REXLOG_INFO("KK: input {}", REXCVAR_GET(kk_input_auto) ? "automatic"
+                              : rex::cvar::GetFlagByName("mnk_mode") == "true" ? "keyboard and mouse" : "controller");
   REXLOG_INFO("KK: frame-rate cap {}", REXCVAR_GET(kk_frame_rate));
   REXLOG_INFO("KK: global illumination {}", rex::cvar::GetFlagByName("native_gi"));
 

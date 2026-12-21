@@ -49,6 +49,7 @@ namespace kk {
 void InstallFpeGuard();  // fpe_guard.cpp
 }
 #include "menu_hook.h"
+#include "input_auto.h"
 #include "mouse_look.h"
 #include "freecam.h"
 #include "cursor_activity.h"
@@ -549,6 +550,7 @@ class KingKongApp : public rex::ReXApp {
     // C82: the pad Steam Input holds while Steam runs us as app 480 (steam_pad.h); lists nothing otherwise.
     kk::steam_pad::InstallDriver(dynamic_cast<rex::input::InputSystem*>(runtime()->input_system()), window());
     if (!kk::menu_scene::Active()) kk::mouse_look::Install(window());  // task 330: the launcher keeps the mouse
+    kk::input_auto::Install(window());  // Input Automatic: which device was used last
     // HDR follows Windows for the screen the game's window is on (hdr_display.h).
     kk::hdr::SetWindowProvider([this]() -> void* { return window() ? window()->GetNativeWindowHandle() : nullptr; });
     kk::hdr::Apply("game window");

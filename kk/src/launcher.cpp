@@ -1435,6 +1435,19 @@ class SettingsPages {
     }
   }
 
+  // Input: 0 Automatic (the keyboard and mouse stay on beside the controllers and the game's hints follow the device
+  // used last, input_auto_logic.h), 1 Controller, 2 Keyboard & mouse.
+  static void SetInput(int mode) {
+    SetBool("kk_input_auto", mode == 0);
+    if (mode != 0) {
+      SetInputMode(mode == 2);
+      return;
+    }
+    SetBool("mnk_mode", true);
+    SetBool("mnk_mouse", true);
+    if (Get("kk_button_prompts") == "keyboard") Set("kk_button_prompts", Get("kk_pad_prompts"));
+  }
+
   void SetFullscreen(bool on) {
     SetBool("fullscreen", on);
     if (cb_.set_fullscreen) cb_.set_fullscreen(on);
@@ -2308,13 +2321,20 @@ class SettingsPages {
     const auto percent = [](float v) { return std::to_string(int(std::lround(v))) + "%"; };
     items.push_back(Section("Input"));
     {
-      Item it = CvarToggle("Input",
-                           "Controllers work automatically. Keyboard & mouse plays with a keyboard and mouse instead: "
-                           "the game's hints show the keys and the mouse turns the camera. The keys are under "
-                           "Keyboard bindings.",
-                           "mnk_mode", "Controller", "Keyboard & mouse");
-      it.on_choice = [](int i) { SetInputMode(i == 1); };
-      it.on_default = [] { SetInputMode(false); };
+      // Owner, 21 Dec 2026: Automatic, the default, switches between the keyboard and mouse and a controller by
+      // itself.
+      Item it;
+      it.type = ItemType::kChoice;
+      it.label = "Input";
+      it.description =
+          "Automatic: the keyboard, the mouse and controllers all work, and the game's hints show the buttons of the "
+          "one you used last. Controller: controllers only. Keyboard & mouse: the hints always show the keys. The "
+          "keys are under Keyboard bindings.";
+      it.options = {"Automatic", "Controller", "Keyboard & mouse"};
+      it.index = GetBool("kk_input_auto") ? 0 : GetBool("mnk_mode") ? 2 : 1;
+      it.on_choice = [](int i) { SetInput(i); };
+      it.on_default = [] { SetInput(0); };
+      it.default_text = "Automatic";
       items.push_back(std::move(it));
     }
     {
@@ -2387,8 +2407,8 @@ class SettingsPages {
       items.push_back(std::move(Disable(it, !GetBool("kk_vibration"), "Switch Vibration on to set its strength.")));
     }
 
-    const bool mnk = GetBool("mnk_mode");
-    const char* mnk_note = "Used when Input is Keyboard & mouse.";
+    const bool mnk = GetBool("mnk_mode") || GetBool("kk_input_auto");
+    const char* mnk_note = "Used when Input is Automatic or Keyboard & mouse.";
     items.push_back(Section("Keyboard & mouse"));
     // The mouse rows show the mouse's picture (Beta 12: moving the mouse turns the camera and aims).
     auto mouse_icon = [this](Item& it) {
@@ -6466,7 +6486,7 @@ class Launcher final : public rex::ui::ImGuiDialog, private SettingsPages {
         return {"#profile", "kk_launcher_music", "kk_launcher_music_volume", "kk_launcher_sounds",
                 "kk_launcher_sounds_volume", "kk_achievement_sound", "kk_achievement_sound_file", "kk_achievement_volume"};
       case kControls:
-        return {"mnk_mode", "kk_button_prompts", "kk_camera_sensitivity", "kk_camera_modern", "kk_mouse_sensitivity",
+        return {"mnk_mode", "kk_input_auto", "kk_button_prompts", "kk_camera_sensitivity", "kk_camera_modern", "kk_mouse_sensitivity",
                 "mnk_mouse", "kk_mouse_invert_x", "kk_mouse_invert_y", "kk_classic_keys", "kk_invert_rs_x", "kk_invert_rs_y", "kk_invert_ls_x", "kk_invert_ls_y",
                 "kk_toggle_aim", "kk_deadzone", "kk_vibration", "kk_vibration_strength", "kk_map_*",
                 "@Input/Keybinds/Controller"};

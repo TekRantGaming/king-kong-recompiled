@@ -52,6 +52,7 @@
 #include <rex/ui/window_sdl.h>
 #include <rex/ui/windowed_app_context_sdl.h>
 
+#include "input_auto.h"
 #include "settings.h"
 
 namespace kk::mouse_look {
@@ -82,6 +83,7 @@ int g_yaw_sign = 0, g_pitch_sign = 0;
 Clock::time_point g_last_read{};
 
 void OnMouseMotion(float dx, float dy) {
+  kk::input_auto::OnMouseMotion(dx, dy);  // automatic input: the mouse was used
   // The movement is only reported while the pointer is locked (mouse look).
   if (!g_on.load(std::memory_order_relaxed) || (dx == 0.0f && dy == 0.0f)) return;
 #if defined(KK_DEV_TOOLS)

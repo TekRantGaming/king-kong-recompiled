@@ -44,6 +44,7 @@
 #include <rex/system/xmemory.h>
 #include <rex/ui/image_decode.h>
 
+#include "input_auto.h"
 #include "key_glyphs.h"
 #include "settings.h"
 
@@ -439,9 +440,21 @@ std::string DetectedPadPrompts() {
   return style;
 }
 
+bool PadConnected() {
+  if (!SDL_WasInit(SDL_INIT_GAMEPAD)) return false;
+  int count = 0;
+  SDL_JoystickID* ids = SDL_GetGamepads(&count);
+  SDL_free(ids);
+  return count > 0;
+}
+
+// With Input on Automatic the pictures follow the device used last (input_auto_logic.h).
 std::string ButtonPromptStyle() {
-  const std::string style = REXCVAR_GET(kk_button_prompts);
-  return style == "auto" ? DetectedPadPrompts() : style;
+  const std::string setting = REXCVAR_GET(kk_button_prompts);
+  const bool automatic = input_auto::Enabled();
+  if (!automatic && setting != "auto") return setting;
+  return input_auto::PromptStyle(automatic, input_auto::Last(), automatic && PadConnected(), setting,
+                                 DetectedPadPrompts());
 }
 
 // Writes a sheet over one copy of it in physical memory, then touches each page through the game's views
@@ -461,17 +474,16 @@ void StartButtonPrompts(rex::memory::Memory* memory) {
   const std::string first = ButtonPromptStyle();
   REXLOG_INFO("KK: button prompts: {} ({})", first, REXCVAR_GET(kk_button_prompts));
   if (g_running.exchange(true)) return;
-  // The style can change while playing (the pause menu's settings): the thread follows kk_button_prompts,
-  // redrawing the copies it has written (and putting the game's own sheet back for xbox360).
+  // The style can change while playing (the pause menu's settings, and with automatic input the device used last):
+  // the thread follows ButtonPromptStyle, redrawing the copies it has written (and putting the game's own sheet back
+  // for xbox360).
   std::thread([memory, physical_membase, first] {
-    std::string style = first, setting = REXCVAR_GET(kk_button_prompts);
+    std::string style = first;
     std::vector<uint8_t> original, sheet;  // the game's own sheet; the one written now
     std::vector<uint32_t> written;         // where the port's sheet is
     while (true) {
-      const std::string now_setting = REXCVAR_GET(kk_button_prompts);
-      if (now_setting != setting) {
-        setting = now_setting;
-        const std::string next = setting == "auto" ? DetectedPadPrompts() : setting;
+      {
+        const std::string next = ButtonPromptStyle();
         if (next != style && !next.empty()) {
           REXLOG_INFO("KK: button prompts now {}", next);
           style = next;
@@ -492,8 +504,13 @@ void StartButtonPrompts(rex::memory::Memory* memory) {
         }
       }
       g_keyboard = style == "keyboard";
+      // Up to a second between looks, sooner when the style to show changes (a switch of device shows at once).
+      const auto wait = [&style] {
+        for (int i = 0; i < 10 && ButtonPromptStyle() == style; ++i)
+          std::this_thread::sleep_for(std::chrono::milliseconds(100));
+      };
       if (style.empty() || style == "xbox360") {
-        std::this_thread::sleep_for(std::chrono::seconds(1));
+        wait();
         continue;
       }
       // The game keeps more than one copy (and loads it again later), so look for originals every second.
@@ -512,7 +529,7 @@ void StartButtonPrompts(rex::memory::Memory* memory) {
         if (std::find(written.begin(), written.end(), at) == written.end()) written.push_back(at);
         REXLOG_INFO("KK: {} button prompts applied at physical {:08X}", style, at);
       }
-      std::this_thread::sleep_for(std::chrono::seconds(1));
+      wait();
     }
   }).detach();
 }

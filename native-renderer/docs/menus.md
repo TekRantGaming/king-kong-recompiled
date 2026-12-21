@@ -305,6 +305,7 @@ pause menu's Settings; the others stay launcher-only (the user's decision).
 | Button remapping (`kk_map_*`) | live | every pad read |
 | Vibration and its strength (`kk_vibration`, `kk_vibration_strength`) | live | every rumble the game sends |
 | Mouse sensitivity and inversion (`kk_mouse_sensitivity`, `kk_mouse_invert_x` (issue 67), `kk_mouse_invert_y`) | live | every mouse turn |
+| Input (`kk_input_auto`, `mnk_mode`): Automatic, the default since 2.1.5, keeps the keyboard and mouse on beside the controllers and the game's button pictures follow the device used last (`input_auto.cpp`, `glyphs.cpp`); Controller and Keyboard & mouse as before | live | every pad read and key |
 | Classic PC keys (`kk_classic_keys`, issue 59): the original PC keys, Jack's or Kong's by who is played (`classic_keys.cpp`); the player's own bindings are kept and come back when off, and Keyboard bindings is greyed out while it is on | live | every pad read |
 | Input mode (`mnk_mode`), keyboard bindings (`keybind_*`) | live | the runtime's keyboard driver checks them at every read |
 | Field of view (`kk_fov`) | live | every camera set-up (`fov.cpp`) |

@@ -25,6 +25,7 @@
 #include <rex/logging.h>
 
 #include "classic_keys.h"
+#include "input_auto.h"
 #include "mouse_look.h"
 #include "input_diag.h"
 #include "debug_overlay.h"
@@ -219,6 +220,8 @@ REX_HOOK_RAW(sub_821074E8) {
   // Classic PC keys (classic_keys.cpp): the bindings for the character being played, before the keys are read.
   if (user == 0) kk::classic_keys::OnPadRead(base, !kk::menu_scene::Active());
   __imp__sub_821074E8(ctx, base);
+  // Automatic input (input_auto.cpp): the state as the devices gave it, before any remapping.
+  if (user == 0 && ctx.r3.u32 == 0 && state_ptr) kk::input_auto::OnPadState(base + state_ptr);
   struct ObjectPadRead {
     uint32_t user; const uint8_t* state; PPCContext& ctx;
     ~ObjectPadRead() {
