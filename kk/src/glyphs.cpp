@@ -324,7 +324,10 @@ std::filesystem::path SlotImage(const std::filesystem::path& dir, bool keyboard,
       {"a", "keybind_a"}, {"b", "keybind_b"}, {"x", "keybind_x"}, {"y", "keybind_y"},
       {"back", "keybind_back"}, {"start", "keybind_start"}, {"lt", "keybind_left_trigger"},
       {"rt", "keybind_right_trigger"}, {"lb", "keybind_left_shoulder"}, {"rb", "keybind_right_shoulder"},
-      {"dpad", "keybind_dpad_up"}, {"dpad_up", "keybind_dpad_up"}, {"stick", "keybind_lstick_up"},
+      // The stick at rest is the zoom prompt ("\p16\U", the right stick pressed; issue 70: it showed the move
+      // forward key W). The moving stick pictures show stick_move (W A S D) instead (prompt_anim.cpp), and crouch
+      // ("\p16\T", the left stick pressed) is the stick_click cell.
+      {"dpad", "keybind_dpad_up"}, {"dpad_up", "keybind_dpad_up"}, {"stick", "keybind_rstick_press"},
       {"stick_click", "keybind_lstick_press"}};
   for (auto& [s, bind] : kKeys)
     if (name == s) return KeyImage(dir, bind);
