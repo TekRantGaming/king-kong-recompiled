@@ -152,12 +152,12 @@ if [ -n "${KK_RESOURCE_LIST:-}" ]; then
 else
   echo "warning: KK_RESOURCE_LIST not set: no kkresources.list, chapter resources are learned in play" >&2
 fi
-# Other files the Windows zip ships beside the program and the game looks for there (space-separated paths,
-# e.g. benchmark-route.kkbr for About > Run benchmark, FREECAM.txt);
+# Other files the Windows zip ships beside the program and the game looks for there (one path per line, so paths
+# may have spaces, e.g. benchmark-route.kkbr for About > Run benchmark, FREECAM.txt);
 # not in git, like the lists above.
-for f in ${KK_EXTRA_FILES:-}; do
-  cp -a "$f" "$APPDIR/usr/bin/"
-done
+while IFS= read -r f; do
+  [ -z "$f" ] || cp -a "$f" "$APPDIR/usr/bin/"
+done <<< "${KK_EXTRA_FILES:-}"
 cp "$ROOT/docs/images/icon.png" "$APPDIR/king_kong.png"
 # The FFmpeg libraries came beside the binary with the *.so* above; their licence and source note go here.
 if [ -n "$FFMPEG_DIR" ]; then

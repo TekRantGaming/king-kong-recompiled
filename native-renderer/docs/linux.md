@@ -6,16 +6,21 @@ page is the recipe (task 191). The Windows side is unchanged (`Build-KingKong.ps
 
 ## One command
 
-Inside WSL on the build PC (always the `Ubuntu-24.04` distro, never the default `Ubuntu`) or on a Linux PC,
-from the repository (worktree) root:
+Inside WSL on the build PC (always King Kong's own `KK-Linux` distro, as root; never the default `Ubuntu` or
+`Ubuntu-24.04`, which other projects use) or on a Linux PC, from the repository (worktree) root:
 
 ```
-wsl -d Ubuntu-24.04
-cd /mnt/f/KK-native-renderer/wt/<worktree>
-KK_PACKAGE_DIR=/mnt/f/KK-native-renderer/testbuilds/<windows package>/KingKong \
-KK_APPIMAGETOOL=/root/kk-beta4-081/work/appimagetool-x86_64.AppImage \
-  bash tools/build_linux_beta.sh v2.0.0-beta.6
+wsl -d KK-Linux -u root
+cd "/mnt/f/King Kong Remastered/Recomp/wt/<worktree>"
+KK_PACKAGE_DIR="/mnt/f/King Kong Remastered/Recomp/testbuilds/<windows package>/KingKong" \
+KK_RELEASE_CHANNEL=stable KK_COOP_DEFAULT_ON=ON KK_VERSION=<x.y.z> \
+  bash tools/build_linux_beta.sh v<x.y.z>
 ```
+
+`KK-Linux` (21 Dec 2026) is a plain Ubuntu 24.04 made with
+`wsl --install Ubuntu-24.04 --name KK-Linux --location "F:\King Kong Remastered\Recomp\wsl\KK-Linux" --no-launch`
+and the packages under "Toolchain". The build itself needs no git (WSL's git cannot read a Windows worktree's
+`.git` file anyway). Paths with spaces work everywhere in the scripts.
 
 Output: `dist/KingKong-linux-x86_64.AppImage` and `dist/SHA256SUMS-linux.txt` (git-ignored). The work
 folder is `~/kk-linux-beta` (`KK_LINUX_ROOT`): the SDK source and build, `sdk/` (the installed Linux SDK), `dxc/`,
@@ -28,10 +33,13 @@ pass it in the version) in its own `work-dev/` folder; never release one.
 The script, in order:
 
 1. **Toolchain check.** Lists what is missing and the Ubuntu packages to install; it installs nothing.
-2. **ReXGlue SDK source**: `REXGLUE_SDK_SRC` (default `F:\KK-native-renderer\sdk-src-upscalers-038`: SDK v0.10.0
-   + `tools/rexglue-patches` + `native-renderer/sdk-patches` 0001-0003, 0035, 0037, 0038) + sdk-patches 0039,
-   0040, 0041, 0043, then compared file by file with the Windows SDK's source (`REXGLUE_SDK_CHECK`, default
-   `sdk-src-real-hdr-317`, 0044 and 0045 added for Beta 17): the build stops if any file differs.
+2. **ReXGlue SDK source**: `REXGLUE_SDK_SRC`, by default the Windows SDK's own full source
+   (`Recomp\sdk-src-mouse-052`: SDK v0.10.0 with every shared patch already in it), plus only the Linux only
+   sdk-patches 0046 to 0050 (`KK_SDK_PATCHES` overrides the list), then compared file by file with the Windows
+   SDK's source (`REXGLUE_SDK_CHECK`, default the same folder): the build stops if any file differs. Until
+   21 Dec 2026 the base was a v0.10.0 copy rebuilt from `C:\rexsrc` by `tools/make_linux_sdk_base.sh` with
+   sdk-patches 0039 to 0053 added; `C:\rexsrc` is gone, and 0041, 0043 and 0044 no longer apply to the newer source
+   (it has them in their later form).
 3. **SDK build** (clang 20, Release, `REXGLUE_USE_VULKAN=ON`, preset `linux-amd64`) installed to `sdk/`.
 4. **DXC**: the official Microsoft Linux release, the same version as Windows' `dxcompiler.dll`
    (`KK_DXC_FROM`, default `downloads\dxc-linux-v1.9.2609\x`: v1.9.2609, `libdxcompiler.so` 1.9.2609.5).
@@ -48,7 +56,7 @@ The script, in order:
 The AppImage ships the same game-derived data files as the Windows zip, read beside the program (inside the
 read-only AppImage mount): `kkpipelines.list`, `kkresources.list`, `benchmark-route.kkbr` and `FREECAM.txt`.
 `KK_PACKAGE_DIR` takes all four from the staged Windows package folder; `KK_PIPELINE_LIST`,
-`KK_RESOURCE_LIST` and `KK_EXTRA_FILES` (space-separated paths) override them one by one. The Beta 6 package
+`KK_RESOURCE_LIST` and `KK_EXTRA_FILES` (one path per line, so paths may have spaces) override them one by one. The Beta 6 package
 must ship the task 171 list (`testbuilds\beta6-work\pipelines\kkpipelines-beta6-171.list`, 7,594 records:
 Beta 5's merged Windows + Ally list plus the route recordings) on both systems.
 
@@ -62,7 +70,7 @@ are already on disk: `KK_APPIMAGETOOL` (the copy in `/root/kk-beta4-081/work/`) 
 ## Toolchain (Ubuntu 24.04, official repositories only)
 
 ```
-sudo apt install clang-20 lld-20 g++ cmake ninja-build nasm make rsync patch file pkg-config \
+sudo apt install clang-20 lld-20 g++ cmake ninja-build nasm make rsync patch file pkg-config unzip wget git \
   libx11-dev libx11-xcb-dev libxext-dev libxrandr-dev libxcursor-dev libxi-dev libxinerama-dev libxss-dev libxkbcommon-dev \
   libwayland-dev libdecor-0-dev libegl-dev libgl-dev libvulkan-dev libasound2-dev libpulse-dev \
   libpipewire-0.3-dev libdbus-1-dev libudev-dev libgtk-3-dev

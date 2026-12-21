@@ -1,14 +1,15 @@
 #!/usr/bin/env bash
 # Builds the Linux AppImage of the beta line, the same way every time (native-renderer/docs/linux.md).
-# Run inside Linux, or on the Windows build PC inside WSL (wsl -d Ubuntu-24.04, never the default distro):
+# Run inside Linux, or on the Windows build PC inside WSL (wsl -d KK-Linux -u root: King Kong's own distro, its disk in
+# Recomp\wsl\KK-Linux; never the default Ubuntu or Ubuntu-24.04, which other projects use):
 #
-#   bash tools/build_linux_beta.sh <version>        e.g. v2.0.0-beta.6
+#   bash tools/build_linux_beta.sh <version>        e.g. v2.1.5
 #
 # Steps (each is skipped when its result is already there and up to date):
 #   1. toolchain check (lists missing Ubuntu packages; installs nothing)
-#   2. ReXGlue SDK source = REXGLUE_SDK_SRC (tools/make_linux_sdk_base.sh, the same as the Windows -038 source: v0.10.0 + tools/rexglue-patches +
-#      sdk-patches 0001-0003, 0035, 0037, 0038) + sdk-patches 0039, 0040 (Linux waits) + 0041 (present
-#      observer) + 0043 (scRGB HDR) + 0044, 0045 (HDR curve, Beta 11), checked file by file against the Windows SDK's source (REXGLUE_SDK_CHECK)
+#   2. ReXGlue SDK source = REXGLUE_SDK_SRC, by default the Windows SDK's own full source (sdk-src-mouse-052: v0.10.0
+#      with every shared patch, sdk-patches 0001 to 0045 and 0051 to 0053, already in it) + the Linux only patches
+#      (LINUX_ONLY below), checked file by file against the Windows SDK's source (REXGLUE_SDK_CHECK)
 #   3. SDK build + install (clang 20, Release, Vulkan)
 #   4. DXC: the official Microsoft Linux release (same version as Windows' dxcompiler.dll)
 #   5. FFmpeg: tools/build_ffmpeg_linux.sh from the SDK's own thirdparty/FFmpeg (LGPL, PS2 cutscenes)
@@ -17,7 +18,7 @@
 #
 # Files the AppImage ships that are not in git (the same files as the Windows zip): KK_PACKAGE_DIR = a staged
 # Windows package folder (KingKong/) to take kkpipelines.list, kkresources.list, benchmark-route.kkbr and
-# FREECAM.txt from; or each one by KK_PIPELINE_LIST / KK_RESOURCE_LIST / KK_EXTRA_FILES.
+# FREECAM.txt from; or each one by KK_PIPELINE_LIST / KK_RESOURCE_LIST / KK_EXTRA_FILES (one path per line).
 #
 # Other settings: KK_LINUX_ROOT (work folder, default ~/kk-linux-beta), KK_DXC_FROM (an extracted DXC Linux
 # release), KK_APPIMAGETOOL and KK_APPIMAGE_RUNTIME (copies already on disk, which must match the versions pinned in
@@ -28,19 +29,21 @@ VERSION="${1:?usage: build_linux_beta.sh <version, e.g. v2.0.0-beta.6>}"
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
 BASE="${KK_LINUX_ROOT:-$HOME/kk-linux-beta}"
 F="/mnt/f/King Kong Remastered/Recomp"
-SDK_FROM="${REXGLUE_SDK_SRC:-$BASE/sdk-base-038}"  # made by tools/make_linux_sdk_base.sh
-SDK_CHECK="${REXGLUE_SDK_CHECK:-$F/sdk-src-mouse-047}"
+SDK_FROM="${REXGLUE_SDK_SRC:-$F/sdk-src-mouse-052}"  # the Windows SDK's source (tools/make_linux_sdk_base.sh needs C:\rexsrc, gone)
+SDK_CHECK="${REXGLUE_SDK_CHECK:-$SDK_FROM}"
 DXC_FROM="${KK_DXC_FROM:-$F/downloads/dxc-linux-v1.9.2609/x}"
 JOBS="${KK_JOBS:-$(( $(nproc) > 2 ? $(nproc) - 2 : 1 ))}"
 # The game build (a developer build, KK_DEV_TOOLS=ON, gets its own, so the two never rebuild each other).
 WORKDIR="${KK_BUILD_DIR:-$BASE/work$([ "${KK_DEV_TOOLS:-OFF}" != ON ] || echo -dev)}"
-PATCHES="0039 0040 0041 0043 0044 0045 0046 0047 0048 0049 0050 0051 0052 0053"
 # Linux only fixes the Windows SDK source does not have (its files are left out of the step 2 comparison):
 # 0046 joins a finished thread once (threading_posix.cpp; the benchmark start hung); 0048 takes a fullscreen
 # mode by its pixel size (window_sdl.cpp; KDE Wayland at 150% gave 864x486 for 1280x720); 0049 checks a commit's
 # range with msync, not /proc/self/maps (memory_posix.cpp; 300 page commits stalled the game for 80 ms); 0050
 # uses RenderDoc only when it is already in the process (renderdoc_api.cpp; an installed copy showed its overlay).
 LINUX_ONLY="0046 0047 0048 0049 0050"
+# The Windows SDK source already has every other sdk-patch (0039, 0040, 0045, 0051 to 0053 apply to it as "already in the
+# source"; 0041, 0043 and 0044 are in it in the later form 0045 and newer patches gave them, so they no longer apply).
+PATCHES="${KK_SDK_PATCHES:-$LINUX_ONLY}"
 mkdir -p "$BASE"
 T0=$(date +%s)
 step() { echo "== [$(( $(date +%s) - T0 )) s] $*"; }
@@ -48,7 +51,7 @@ step() { echo "== [$(( $(date +%s) - T0 )) s] $*"; }
 step "1. toolchain"
 missing=""
 for c in clang-20:clang-20 clang++-20:clang-20 lld-20:lld-20 cmake:cmake ninja:ninja-build nasm:nasm make:make \
-         rsync:rsync patch:patch file:file pkg-config:pkg-config g++:g++; do
+         rsync:rsync patch:patch file:file pkg-config:pkg-config g++:g++ unzip:unzip wget:wget; do
   command -v "${c%%:*}" >/dev/null || missing="$missing ${c#*:}"
 done
 for h in X11/Xlib.h X11/Xlib-xcb.h wayland-client.h xkbcommon/xkbcommon.h vulkan/vulkan.h alsa/asoundlib.h pulse/pulseaudio.h \
@@ -57,7 +60,7 @@ for h in X11/Xlib.h X11/Xlib-xcb.h wayland-client.h xkbcommon/xkbcommon.h vulkan
 done
 if [ -n "$missing" ]; then
   echo "missing:$missing" >&2
-  echo "Ubuntu 24.04: sudo apt install clang-20 lld-20 g++ cmake ninja-build nasm make rsync patch file pkg-config \\" >&2
+  echo "Ubuntu 24.04: sudo apt install clang-20 lld-20 g++ cmake ninja-build nasm make rsync patch file pkg-config unzip wget git \\" >&2
   echo "  libx11-dev libx11-xcb-dev libxext-dev libxrandr-dev libxcursor-dev libxi-dev libxinerama-dev libxss-dev libxkbcommon-dev \\" >&2
   echo "  libwayland-dev libdecor-0-dev libegl-dev libgl-dev libvulkan-dev libasound2-dev libpulse-dev \\" >&2
   echo "  libpipewire-0.3-dev libdbus-1-dev libudev-dev libgtk-3-dev" >&2
@@ -137,7 +140,8 @@ pick() { [ -n "$PKG" ] && [ -e "$PKG/$1" ] && echo "$PKG/$1" || true; }
 export KK_PIPELINE_LIST="${KK_PIPELINE_LIST:-$(pick kkpipelines.list)}"
 export KK_RESOURCE_LIST="${KK_RESOURCE_LIST:-$(pick kkresources.list)}"
 if [ -z "${KK_EXTRA_FILES:-}" ]; then
-  KK_EXTRA_FILES="$(pick benchmark-route.kkbr) $(pick FREECAM.txt)"
+  # One path per line (build_appimage.sh), so a package folder with spaces in its path works.
+  KK_EXTRA_FILES="$(pick benchmark-route.kkbr)"$'\n'"$(pick FREECAM.txt)"
 fi
 export KK_EXTRA_FILES
 export KK_EGG_ASAR="${KK_EGG_ASAR:-$(pick launcher/easter-egg/resources/app.asar)}"

@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# NOT USED SINCE 21 Dec 2026: build_linux_beta.sh now starts from the Windows SDK's own full source
+# (sdk-src-mouse-052), and C:\rexsrc, which this script needs, is gone. Kept for the record.
 # Makes the ReXGlue SDK source the Linux recipe starts from (tools/build_linux_beta.sh, REXGLUE_SDK_SRC): the
 # same source as the Windows -038 copy (removed from the build PC on 25 Oct), rebuilt from files that stay:
 #   C:\rexsrc (v0.10.0 + tools/rexglue-patches 0001-0012 as commits) + rexglue-patches 0015-0017
