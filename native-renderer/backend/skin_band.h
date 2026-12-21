@@ -12,8 +12,10 @@
 #pragma once
 
 #include <cstdint>
+#include <functional>
 #include <map>
 #include <memory>
+#include <utility>
 
 #include <nvrhi/nvrhi.h>
 
@@ -38,6 +40,9 @@ class SkinBand {
   ~SkinBand();
   bool Initialize();
   void SetTimer(AoGpuTimer* timer) { timer_ = timer; }
+  // Old textures, binding sets and framebuffers go to the renderer's retirement queue (released frames later, when the
+  // GPU is done with them) instead of being freed at once (issue 62: a GPU page fault on Vulkan, NVIDIA).
+  void SetRetire(std::function<void(nvrhi::IResource*)> retire) { retire_ = std::move(retire); }
   void ForgetTargets();
 
   // The framebuffer for a skin draw made again: the skin image, and the depth the game draw used, read only.
@@ -51,9 +56,13 @@ class SkinBand {
   Target* TargetFor(nvrhi::ITexture* color);
   nvrhi::IFramebuffer* Framebuffer(nvrhi::ITexture* color);
   nvrhi::IGraphicsPipeline* Pipeline(const nvrhi::FramebufferInfo& info);
+  void Retire(nvrhi::IResource* r) { if (retire_ && r) retire_(r); }
+  void RetireTargets();
+  void RetireFramebuffers(std::map<nvrhi::ITexture*, nvrhi::FramebufferHandle>& framebuffers);
 
   nvrhi::IDevice* device_;
   AoGpuTimer* timer_ = nullptr;
+  std::function<void(nvrhi::IResource*)> retire_;
   nvrhi::ShaderHandle vs_, ps_;
   nvrhi::BindingLayoutHandle layout_;
   nvrhi::BufferHandle constants_;

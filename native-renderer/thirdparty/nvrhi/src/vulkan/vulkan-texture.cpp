@@ -641,6 +641,10 @@ namespace nvrhi::vulkan
         
         subresources = subresources.resolve(texture->desc, false);
 
+        // KK (issue 62): keep the texture alive until this command buffer has run, as copies do; an effect that
+        // clears its own target and then lets it go must not free memory the GPU is still clearing or reading.
+        m_CurrentCmdBuf->referencedResources.push_back(texture);
+
         if (m_EnableAutomaticBarriers)
         {
             requireTextureState(texture, subresources, ResourceStates::CopyDest);
@@ -688,6 +692,10 @@ namespace nvrhi::vulkan
         assert(m_CurrentCmdBuf);
         
         subresources = subresources.resolve(texture->desc, false);
+
+        // KK (issue 62): keep the texture alive until this command buffer has run, as copies do; an effect that
+        // clears its own target and then lets it go must not free memory the GPU is still clearing or reading.
+        m_CurrentCmdBuf->referencedResources.push_back(texture);
 
         if (m_EnableAutomaticBarriers)
         {

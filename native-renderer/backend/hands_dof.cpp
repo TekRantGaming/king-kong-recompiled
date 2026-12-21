@@ -55,9 +55,15 @@ bool HandsDof::Initialize() {
 }
 
 void HandsDof::ForgetTargets() {
+  Retire(set_.Get());
   set_ = nullptr;
-  mask_framebuffers_.clear();
-  framebuffers_.clear();
+  RetireFramebuffers(mask_framebuffers_);
+  RetireFramebuffers(framebuffers_);
+}
+
+void HandsDof::RetireFramebuffers(std::map<nvrhi::ITexture*, nvrhi::FramebufferHandle>& framebuffers) {
+  for (auto& [texture, fb] : framebuffers) Retire(fb.Get());
+  framebuffers.clear();
 }
 
 nvrhi::IFramebuffer* HandsDof::MaskFramebuffer(nvrhi::ICommandList* cl, const nvrhi::FramebufferDesc& game, bool first_this_frame) {
@@ -67,6 +73,7 @@ nvrhi::IFramebuffer* HandsDof::MaskFramebuffer(nvrhi::ICommandList* cl, const nv
   const nvrhi::TextureDesc& cd = color->getDesc();
   if (!mask_ || mask_->getDesc().width != cd.width || mask_->getDesc().height != cd.height) {
     ForgetTargets();
+    Retire(mask_.Get());
     nvrhi::TextureDesc td;
     td.width = cd.width;
     td.height = cd.height;
@@ -84,7 +91,7 @@ nvrhi::IFramebuffer* HandsDof::MaskFramebuffer(nvrhi::ICommandList* cl, const nv
   nvrhi::FramebufferHandle& fb = mask_framebuffers_[depth];
   if (!fb) {
     if (mask_framebuffers_.size() > 8) {
-      mask_framebuffers_.clear();
+      RetireFramebuffers(mask_framebuffers_);
       return MaskFramebuffer(cl, game, false);
     }
     nvrhi::FramebufferDesc fd;
@@ -100,7 +107,7 @@ nvrhi::IFramebuffer* HandsDof::MaskFramebuffer(nvrhi::ICommandList* cl, const nv
 nvrhi::IFramebuffer* HandsDof::Framebuffer(nvrhi::ITexture* color) {
   auto it = framebuffers_.find(color);
   if (it != framebuffers_.end()) return it->second;
-  if (framebuffers_.size() > 16) framebuffers_.clear();
+  if (framebuffers_.size() > 16) RetireFramebuffers(framebuffers_);
   nvrhi::FramebufferDesc fd;
   fd.addColorAttachment(nvrhi::FramebufferAttachment().setTexture(color));
   nvrhi::FramebufferHandle fb = device_->createFramebuffer(fd);
@@ -133,7 +140,9 @@ bool HandsDof::Apply(nvrhi::ICommandList* cl, nvrhi::ITexture* color) {
   if (cd.width != mask_->getDesc().width || cd.height != mask_->getDesc().height) return false;
   if (!copy_ || copy_->getDesc().width != cd.width || copy_->getDesc().height != cd.height ||
       copy_->getDesc().format != cd.format) {
+    Retire(set_.Get());
     set_ = nullptr;
+    Retire(copy_.Get());
     nvrhi::TextureDesc td;
     td.width = cd.width;
     td.height = cd.height;

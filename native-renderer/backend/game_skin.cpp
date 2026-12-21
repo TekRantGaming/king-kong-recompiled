@@ -35,6 +35,7 @@ void GameRenderer::UpdateSkin(const SkinBandConfig& want) {
   skin_timer_ = std::make_unique<AoGpuTimer>(device_, "skin band");
   skin_timer_->set_quiet(!skin_user_gpu_time_);
   skin_band_ = std::make_unique<SkinBand>(device_);
+  skin_band_->SetRetire([this](nvrhi::IResource* r) { RetireResource(r); });
   if (!skin_mask_ps_ || !skin_band_->Initialize()) {
     Logf(LogLevel::kWarning, "rexgpu-native: skin band: unavailable (its shaders could not be made), it stays off");
     skin_band_.reset();

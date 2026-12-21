@@ -28,6 +28,7 @@ void GameRenderer::UpdateHandsDof(const HandsDofConfig& want) {
   hands_dof_timer_ = std::make_unique<AoGpuTimer>(device_, "hands depth of field");
   hands_dof_timer_->set_quiet(!hands_dof_user_gpu_time_);
   hands_dof_ = std::make_unique<HandsDof>(device_);
+  hands_dof_->SetRetire([this](nvrhi::IResource* r) { RetireResource(r); });
   if (!hands_dof_mask_ps_ || !hands_dof_->Initialize()) {
     Logf(LogLevel::kWarning, "rexgpu-native: hands depth of field: unavailable (its shaders could not be made), it stays off");
     hands_dof_.reset();

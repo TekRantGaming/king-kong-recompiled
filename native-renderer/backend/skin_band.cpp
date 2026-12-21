@@ -78,8 +78,24 @@ bool SkinBand::Initialize() {
 }
 
 void SkinBand::ForgetTargets() {
+  RetireTargets();
+  RetireFramebuffers(framebuffers_);
+}
+
+void SkinBand::RetireTargets() {
+  for (auto& [key, t] : targets_) {
+    if (!t) continue;
+    Retire(t->skin.Get());
+    Retire(t->copy.Get());
+    Retire(t->set.Get());
+    RetireFramebuffers(t->framebuffers);
+  }
   targets_.clear();
-  framebuffers_.clear();
+}
+
+void SkinBand::RetireFramebuffers(std::map<nvrhi::ITexture*, nvrhi::FramebufferHandle>& framebuffers) {
+  for (auto& [texture, fb] : framebuffers) Retire(fb.Get());
+  framebuffers.clear();
 }
 
 SkinBand::Target* SkinBand::TargetFor(nvrhi::ITexture* color) {
@@ -88,7 +104,7 @@ SkinBand::Target* SkinBand::TargetFor(nvrhi::ITexture* color) {
   auto& t = targets_[key];
   if (t) return t.get();
   if (targets_.size() > 4) {
-    targets_.clear();
+    RetireTargets();
     return TargetFor(color);
   }
   auto made = std::make_unique<Target>();
@@ -134,7 +150,7 @@ nvrhi::IFramebuffer* SkinBand::MaskFramebuffer(nvrhi::ICommandList* cl, const nv
   Target* t = TargetFor(color);
   if (!t) return nullptr;
   if (first) cl->clearTextureFloat(t->skin, nvrhi::AllSubresources, nvrhi::Color(0.0f));
-  if (t->framebuffers.size() > 8) t->framebuffers.clear();
+  if (t->framebuffers.size() > 8) RetireFramebuffers(t->framebuffers);
   nvrhi::FramebufferHandle& fb = t->framebuffers[depth];
   if (!fb) {
     nvrhi::FramebufferDesc fd;
@@ -150,7 +166,7 @@ nvrhi::IFramebuffer* SkinBand::MaskFramebuffer(nvrhi::ICommandList* cl, const nv
 nvrhi::IFramebuffer* SkinBand::Framebuffer(nvrhi::ITexture* color) {
   auto it = framebuffers_.find(color);
   if (it != framebuffers_.end()) return it->second;
-  if (framebuffers_.size() > 16) framebuffers_.clear();
+  if (framebuffers_.size() > 16) RetireFramebuffers(framebuffers_);
   nvrhi::FramebufferDesc fd;
   fd.addColorAttachment(nvrhi::FramebufferAttachment().setTexture(color));
   nvrhi::FramebufferHandle fb = device_->createFramebuffer(fd);
