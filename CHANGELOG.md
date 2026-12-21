@@ -3,6 +3,21 @@
 Every release of the King Kong PC port, newest first. The launcher shows this on its About page, and a
 version's notes the first time you start it.
 
+## v2.1.5 (21 December 2026)
+
+### Added
+- **Automatic input**: Controls > Input has a new choice, Automatic, now the default. The keyboard, the mouse and controllers all work at the same time with no restart, and the game's button hints switch to whatever you used last: the keys after the keyboard or mouse, your controller's buttons after the controller. Controller and Keyboard & mouse are still there if you want only one.
+- **Classic PC keys** (issue 59): a new option under Controls > Mapping uses the original PC game's keys, and they change between Jack and Kong as you play. Jack fires with the left mouse button, raises the gun with Space, aims precisely with the right mouse button, asks for help with E, checks his magazines with I, reloads with R and crouches with C. Kong hits with the left mouse button, grabs with the right, jumps with Space and goes into fury with Delete. Off by default; your own keys come back when you switch it off. Suggested by **Ranux-Official**.
+- **Mouse horizontal invert** (issue 67): a "Mouse horizontal" option beside "Mouse vertical" turns the camera the other way for left and right mouse movement. Suggested by **anubhavgitpal**.
+
+### Fixed
+- **Vulkan crash loading Sacrifice** (issue 62): with skin shading on, the graphics device could be lost while the level loaded, mostly on NVIDIA. Thanks to **mozvip** for the analysis that found it.
+- **Esc in the pause menu** (issue 63): Esc now goes back one page instead of closing the menu and resuming the game. Reported by **adrianflk**.
+- **Washed out picture in Chapter 5 at high frame rates** (issue 59): the faint motion blur that chapter keeps on all the time was blended far too strongly above 60 FPS, so the picture looked soft and dull even standing still. Reported by **Ranux-Official**.
+- **Bright patches on the hands with ambient occlusion** (issue 69): the hands, forearms and gun no longer show bright angular patches. Reported by **aGrover12**.
+- **Zoom hint on keyboard** (issue 70): the zoom hint showed the move forward key; it now shows your zoom key. Reported by **aGrover12**.
+- **Startup movies on Linux**: the logo movies no longer judder; the picture now follows the sound evenly. By **VivaLaVent** (pull request 72).
+
 ## v2.1.4 (1 December 2026)
 
 ### Fixed
