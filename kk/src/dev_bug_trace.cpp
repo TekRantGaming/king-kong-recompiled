@@ -367,6 +367,20 @@ REX_HOOK_RAW(sub_826D6750) {
 REX_EXTERN(__imp__sub_82714E40);
 REX_HOOK_RAW(sub_82714E40) {
   using namespace kk::bugtrace;
+  // KK_DEV_DESTROY_TRACE=1 (issue 65, how long bodies stay): every destroy with the dev clock, the object, whether
+  // its own script removes it (a body's end: PNJ_Raptor_ETAT_FADE adds the frame time to vars +5124 and destroys
+  // itself past the float at 0x820B0C80), the script's state and the caller.
+  static const bool destroy_trace = std::getenv("KK_DEV_DESTROY_TRACE") != nullptr;
+  if (destroy_trace) {
+    static unsigned lines = 0;
+    if (lines == 0)
+      REXLOG_INFO("KK dev destroy: raptor body limits {} s (0x820B0C80), {} s (0x820B0C98)",
+                  kk::hfr::LoadF(base, 0x820B0C80), kk::hfr::LoadF(base, 0x820B0C98));
+    const uint32_t obj = ctx.r3.u32;
+    if (lines++ < 2000)
+      REXLOG_INFO("KK dev destroy: t={:.2f} object={:08X} self={} state={} lr={:08X}", kk::DevSecondsSinceMenu(), obj,
+                  obj == W(base, 0x82CCBF6C) ? 1 : 0, TrackName(base, AiOf(base, obj), 2), uint32_t(ctx.lr));
+  }
   if (!Waves()) {
     kk::coop::ObjectsDestroy(ctx, base);
     return;

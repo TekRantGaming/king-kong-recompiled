@@ -192,6 +192,27 @@ void ServiceProfileOptions(PPCContext& ctx, uint8_t* base) {
   g_live_options.error = g_error;
   g_live_options.available = g_live_options.available && slot >= 0 && slot < kSlotCount;
 #if defined(KK_DEV_TOOLS)
+  // KK_DEV_VOLUME_SET=<seconds>:<option>:<value>[,...]: a pause menu volume change made by a test at that time after
+  // the start (issue 63), through the same path as the menu (SetProfileOptionsInAllSaves).
+  if (const char* spec = std::getenv("KK_DEV_VOLUME_SET")) {
+    static size_t done = 0;
+    std::vector<std::string> parts;
+    for (std::string_view v(spec); !v.empty();) {
+      const size_t c = v.find(',');
+      parts.emplace_back(v.substr(0, c));
+      v = c == std::string_view::npos ? std::string_view() : v.substr(c + 1);
+    }
+    if (done < parts.size()) {
+      double at = 0; int option = 0; float value = 0;
+      if (std::sscanf(parts[done].c_str(), "%lf:%d:%f", &at, &option, &value) == 3 && kk::DevSecondsSinceMenu() >= at &&
+          option >= 0 && option < save_file::kOptionCount) {
+        ++done;
+        g_pending[size_t(option)] = value;
+        g_dirty[size_t(option)] = true;
+        REXLOG_INFO("KK audio test: option {} set to {} at {:.1f} s", option, value, kk::DevSecondsSinceMenu());
+      }
+    }
+  }
   // A real game save job after UI tests, without a story run's long opening movie.
   // Retain the existing header and continue point. Only enabled in private test runs.
   if (const char* at = std::getenv("KK_DEV_AUDIO_SAVE_AT")) {

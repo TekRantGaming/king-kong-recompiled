@@ -215,6 +215,25 @@ void DevUniGoTick(uint8_t* base, uint32_t g, bool request, bool started) {
       REXLOG_INFO("KK dev jump: wrote the universe variables ({:08X}) to {}", g, path);
     }
   }
+  // KK_DEV_LOADED_SHOTS=<s>,<s>,...: a picture of the game's frame that many seconds after the start request's
+  // level loaded, as loaded_<tenths of a second> in KK_DEV_SHOTS_DIR (the wall clock shots above count from the
+  // program's start, and a level's load time varies).
+  if (const char* v = std::getenv("KK_DEV_LOADED_SHOTS"); v && *v) {
+    static std::vector<double> times = [v] {
+      std::vector<double> out;
+      std::stringstream all(v);
+      for (std::string t; std::getline(all, t, ',');) out.push_back(std::atof(t.c_str()));
+      return out;
+    }();
+    static size_t next = 0;
+    const double s = std::chrono::duration<double>(since).count();
+    while (next < times.size() && s >= times[next]) {
+      const char* dir = std::getenv("KK_DEV_SHOTS_DIR");
+      kk::art::CaptureFrame(std::filesystem::path(dir && *dir ? dir : ".") /
+                            ("loaded_" + std::to_string(int(times[next] * 10)) + art::kDevCaptureExtension));
+      ++next;
+    }
+  }
   // KK_DEV_TEXT_DUMP=<seconds>: that long after the start request's level loaded, write every string of
   // the game's loaded text files to texts.txt in KK_DEV_SHOTS_DIR (DevDumpTexts).
   if (static bool texts = false; !texts && std::getenv("KK_DEV_TEXT_DUMP") &&
